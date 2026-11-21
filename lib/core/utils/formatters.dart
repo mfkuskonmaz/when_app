@@ -1,0 +1,16 @@
+import 'package:intl/intl.dart';
+
+String formatMoney(double amount, String currency) {
+  return NumberFormat.simpleCurrency(locale: 'tr_TR' , name: currency)
+      .format(amount);
+}
+
+String formatDate(DateTime date) {
+  return DateFormat('d MMM y', 'tr_TR').format(date);
+}
+
+String daysLeftLabel(int days) {
+  if (days <= 0) return 'Bugün';
+  if (days == 1) return 'Yarın';
+  return '$days gün kaldı';
+}

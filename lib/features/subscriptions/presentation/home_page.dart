@@ -1,14 +1,165 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class HomePage extends StatelessWidget {
+import '../../../core/utils/formatters.dart';
+import '../data/providers.dart';
+import '../domain/payment_schedule.dart';
+import '../domain/subscription.dart';
+
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subscriptions = ref.watch(subscriptionsProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text('WhenApp')),
-      body: const Center(
-        child: Text('Yaklaşan ödemeler burada görünecek'),
+      body: subscriptions.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),
+        data: (list) {
+          final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+
+          final items = list
+              .where((s) => s.isActive)
+              .map((s) => (
+          sub: s,
+          next: nextPaymentDate(s.startDate, s.period),
+          ))
+              .toList()
+            ..sort((a, b) => a.next.compareTo(b.next));
+
+          if (items.isEmpty) return const _EmptyState();
+
+          return ListView.separated(
+            padding: const EdgeInsets.only(bottom: 88),
+            itemCount: items.length,
+            separatorBuilder: (context, index) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return _SubscriptionTile(
+                subscription: item.sub,
+                nextDate: item.next,
+                daysLeft: item.next.difference(today).inDays,
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/form'),
+        icon: const Icon(Icons.add),
+        label: const Text('Abonelik ekle'),
+      ),
+    );
+  }
+}
+
+class _SubscriptionTile extends ConsumerWidget {
+  const _SubscriptionTile({
+    required this.subscription,
+    required this.nextDate,
+    required this.daysLeft,
+  });
+
+  final Subscription subscription;
+  final DateTime nextDate;
+  final int daysLeft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = subscription;
+    final theme = Theme.of(context);
+
+    return Dismissible(
+      key: ValueKey(s.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        color: theme.colorScheme.errorContainer,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 24),
+        child: Icon(
+          Icons.delete_outline,
+          color: theme.colorScheme.onErrorContainer,
+        ),
+      ),
+      confirmDismiss: (direction) => _confirmDelete(context, s.name),
+      onDismissed: (direction) {
+        ref.read(subscriptionRepositoryProvider).delete(s.id!);
+      },
+      child: ListTile(
+        leading: CircleAvatar(
+          child: Text(s.name.characters.first.toUpperCase()),
+        ),
+        title: Text(s.name),
+        subtitle: Text('${formatDate(nextDate)} · ${s.period.label}'),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              formatMoney(s.amount, s.currency),
+              style: theme.textTheme.titleMedium,
+            ),
+            Text(daysLeftLabel(daysLeft), style: theme.textTheme.bodySmall),
+          ],
+        ),
+        onTap: () => context.push('/form', extra: s),
+      ),
+    );
+  }
+
+  Future<bool?> _confirmDelete(BuildContext context, String name) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Abonelik silinsin mi?'),
+        content: Text('"$name" aboneliği kalıcı olarak silinecek.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.event_repeat,
+              size: 64,
+              color: theme.colorScheme.outline,
+            ),
+            const SizedBox(height: 16),
+            Text('Henüz abonelik yok', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              'Sağ alttaki butonla ilk aboneliğini ekle.',
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
