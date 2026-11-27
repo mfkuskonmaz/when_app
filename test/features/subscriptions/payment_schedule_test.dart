@@ -76,4 +76,32 @@ void main() {
       expect(result, DateTime(2028, 2, 29));
     });
   });
+
+  group('occursOn', () {
+    test('aylık: 31 Ocak aboneliği 28 Şubat ve 31 Mart\'ta ödenir', () {
+      final start = DateTime(2026, 1, 31);
+      expect(occursOn(start, BillingPeriod.monthly, DateTime(2026, 2, 28)), isTrue);
+      expect(occursOn(start, BillingPeriod.monthly, DateTime(2026, 3, 31)), isTrue);
+      expect(occursOn(start, BillingPeriod.monthly, DateTime(2026, 3, 28)), isFalse);
+    });
+
+    test('başlangıçtan önceki günlerde ödeme yoktur', () {
+      expect(
+        occursOn(DateTime(2026, 5, 10), BillingPeriod.monthly, DateTime(2026, 4, 10)),
+        isFalse,
+      );
+    });
+
+    test('haftalık: 7 günün katlarında ödenir', () {
+      final start = DateTime(2026, 1, 5);
+      expect(occursOn(start, BillingPeriod.weekly, DateTime(2026, 1, 12)), isTrue);
+      expect(occursOn(start, BillingPeriod.weekly, DateTime(2026, 1, 13)), isFalse);
+    });
+
+    test('yıllık: 29 Şubat aboneliği artık olmayan yılda 28 Şubat\'ta ödenir', () {
+      final start = DateTime(2024, 2, 29);
+      expect(occursOn(start, BillingPeriod.yearly, DateTime(2025, 2, 28)), isTrue);
+      expect(occursOn(start, BillingPeriod.yearly, DateTime(2028, 2, 29)), isTrue);
+    });
+  });
 }
