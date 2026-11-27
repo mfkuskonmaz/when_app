@@ -15,7 +15,16 @@ class HomePage extends ConsumerWidget {
     final subscriptions = ref.watch(subscriptionsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('WhenApp')),
+      appBar: AppBar(
+        title: const Text('WhenApp'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_month),
+            tooltip: 'Takvim',
+            onPressed: () => context.push('/calendar'),
+          ),
+        ],
+      ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),
@@ -23,14 +32,15 @@ class HomePage extends ConsumerWidget {
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
 
-          final items = list
-              .where((s) => s.isActive)
-              .map((s) => (
-          sub: s,
-          next: nextPaymentDate(s.startDate, s.period),
-          ))
-              .toList()
-            ..sort((a, b) => a.next.compareTo(b.next));
+          final items =
+              list
+                  .where((s) => s.isActive)
+                  .map(
+                    (s) =>
+                        (sub: s, next: nextPaymentDate(s.startDate, s.period)),
+                  )
+                  .toList()
+                ..sort((a, b) => a.next.compareTo(b.next));
 
           if (items.isEmpty) return const _EmptyState();
 

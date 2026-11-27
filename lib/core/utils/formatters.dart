@@ -14,3 +14,7 @@ String daysLeftLabel(int days) {
   if (days == 1) return 'Yarın';
   return '$days gün kaldı';
 }
+
+String formatMonth(DateTime date) {
+  return DateFormat('LLLL y', 'tr_TR').format(date);
+}
