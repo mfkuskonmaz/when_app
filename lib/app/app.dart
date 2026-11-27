@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/notifications/data/notification_providers.dart';
 import 'router.dart';
 import 'theme.dart';
 
-class WhenApp extends StatelessWidget {
+class WhenApp extends ConsumerWidget {
   const WhenApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(reminderSyncProvider);
+
     return MaterialApp.router(
       title: 'WhenApp',
       theme: AppTheme.light,

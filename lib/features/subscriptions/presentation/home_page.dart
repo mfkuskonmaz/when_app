@@ -6,6 +6,8 @@ import '../../../core/utils/formatters.dart';
 import '../data/providers.dart';
 import '../domain/payment_schedule.dart';
 import '../domain/subscription.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import '../../notifications/data/notification_providers.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -18,6 +20,16 @@ class HomePage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('WhenApp'),
         actions: [
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.notifications_active_outlined),
+              tooltip: 'Test bildirimi (sadece debug)',
+              onPressed: () async {
+                final service = ref.read(notificationServiceProvider);
+                await service.requestPermission();
+                await service.sendTest();
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.calendar_month),
             tooltip: 'Takvim',

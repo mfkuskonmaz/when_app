@@ -1,0 +1,122 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../features/notifications/domain/reminder_schedule.dart';
+import '../../features/subscriptions/domain/subscription.dart';
+import '../utils/formatters.dart';
+
+class NotificationService {
+  NotificationService([FlutterLocalNotificationsPlugin? plugin])
+      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  bool _initialized = false;
+
+  static const _channelId = 'payment_reminders';
+  static const _daysBefore = 1;
+  static const _perSubscription = 6;
+  static const _maxScheduled = 60;
+
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _channelId,
+      'Ödeme hatırlatmaları',
+      channelDescription: 'Yaklaşan abonelik ödemeleri için hatırlatmalar',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+  );
+
+  Future<void> init() async {
+    if (_initialized) return;
+    tz_data.initializeTimeZones();
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+    _initialized = true;
+  }
+
+  /// Android 13+ için bildirim iznini ister.
+  Future<bool> requestPermission() async {
+    await init();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    return await android?.requestNotificationsPermission() ?? false;
+  }
+
+  /// Tüm planlı bildirimleri silip abonelik listesine göre yeniden kurar.
+  Future<void> rescheduleAll(
+      List<Subscription> subscriptions, {
+        DateTime? now,
+      }) async {
+    try {
+      await init();
+      await _plugin.cancelAll();
+
+      final current = now ?? DateTime.now();
+      final entries = <({int id, Subscription sub, PaymentReminder reminder})>[];
+
+      for (final s in subscriptions) {
+        if (!s.isActive || s.id == null) continue;
+        final reminders = upcomingReminders(
+          startDate: s.startDate,
+          period: s.period,
+          now: current,
+          daysBefore: _daysBefore,
+          count: _perSubscription,
+        );
+        for (var i = 0; i < reminders.length; i++) {
+          entries.add((id: s.id! * 100 + i, sub: s, reminder: reminders[i]));
+        }
+      }
+
+      entries.sort(
+            (a, b) => a.reminder.remindAt.compareTo(b.reminder.remindAt),
+      );
+
+      for (final e in entries.take(_maxScheduled)) {
+        await _plugin.zonedSchedule(
+          id: e.id,
+          title: 'Yarın ödeme günü: ${e.sub.name}',
+          body: '${formatMoney(e.sub.amount, e.sub.currency)} · '
+              '${formatDate(e.reminder.paymentDate)}',
+          // Tek seferlik bir an olduğu için UTC olarak vermek yeterli.
+          scheduledDate: tz.TZDateTime.from(e.reminder.remindAt, tz.UTC),
+          notificationDetails: _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    } catch (error) {
+      // Bildirim hatası uygulamayı bozmamalı.
+      debugPrint('Hatırlatmalar planlanamadı: $error');
+    }
+  }
+
+  /// Sadece debug için: hemen bir bildirim gösterir ve 1 dk sonrasına bir tane planlar.
+  Future<void> sendTest() async {
+    await init();
+    await _plugin.show(
+      id: 999999,
+      title: 'WhenApp test',
+      body: 'Bildirimler çalışıyor',
+      notificationDetails: _details,
+    );
+    await _plugin.zonedSchedule(
+      id: 999998,
+      title: 'WhenApp planlı test',
+      body: 'Planlı bildirimler de çalışıyor',
+      scheduledDate: tz.TZDateTime.from(
+        DateTime.now().add(const Duration(minutes: 1)),
+        tz.UTC,
+      ),
+      notificationDetails: _details,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    final pending = await _plugin.pendingNotificationRequests();
+    debugPrint('Planlı bildirim sayısı: ${pending.length}');
+  }
+}

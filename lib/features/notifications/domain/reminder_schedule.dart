@@ -1,0 +1,44 @@
+import '../../subscriptions/domain/billing_period.dart';
+import '../../subscriptions/domain/payment_schedule.dart';
+
+class PaymentReminder {
+  const PaymentReminder({required this.paymentDate, required this.remindAt});
+
+  final DateTime paymentDate;
+  final DateTime remindAt;
+}
+
+/// Bir abonelik için, [now]'dan sonraki hatırlatmaları döndürür.
+/// Hatırlatma, ödeme gününden [daysBefore] gün önce saat [hour]'da gelir.
+/// Saati geçmiş hatırlatmalar atlanır
+
+List<PaymentReminder> upcomingReminders({
+  required DateTime startDate,
+  required BillingPeriod period,
+  required DateTime now,
+
+  int daysBefore = 1,
+  int hour = 9,
+  int count = 6,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final result = <PaymentReminder>[];
+
+  var n = 0;
+  while (result.length < count && n < 10000) {
+    final payment = occurrenceAt(startDate, period, n);
+    n++ ;
+    if (payment.isBefore(today)) continue;
+
+    final remindAt = DateTime(
+      payment.year,
+      payment.month,
+      payment.day - daysBefore,
+      hour,
+    );
+    if (remindAt.isAfter(now)) {
+      result.add(PaymentReminder(paymentDate: payment, remindAt: remindAt));
+    }
+  }
+  return result;
+}

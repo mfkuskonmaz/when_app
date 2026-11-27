@@ -6,6 +6,7 @@ import '../../../core/utils/formatters.dart';
 import '../data/providers.dart';
 import '../domain/billing_period.dart';
 import '../domain/subscription.dart';
+import '../../notifications/data/notification_providers.dart';
 
 // WhenApp uygulamasının abonelik ekleme ve düzenleme ekranını (SubscriptionFormPage) oluşturuyor.
 
@@ -92,6 +93,8 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       await repository.update(subscription);
     } else {
       await repository.add(subscription);
+      await ref.read(notificationServiceProvider).requestPermission();
+
     }
 
     if (!mounted) return;
