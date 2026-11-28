@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,6 +34,11 @@ class HomePage extends ConsumerWidget {
             icon: const Icon(Icons.calendar_month),
             tooltip: 'Takvim',
             onPressed: () => context.push('/calendar'),
+          ),
+          IconButton( //Ekranı yazmak yetmiyor, kullanıcının oraya ulaşacağı bir yol olması gerek. tooltip ikona uzun basınca isim gösteriyor ve ekran okuyucular için erişilebilirlik sağlıyor.
+            icon: const Icon(Icons.pie_chart_outline),
+            tooltip: 'Özet',
+            onPressed: () => context.push('/stats'),
           ),
         ],
       ),
