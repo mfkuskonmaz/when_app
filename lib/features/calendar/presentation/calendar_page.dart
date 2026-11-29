@@ -1,3 +1,6 @@
+// table_calendar henüz material_ui'ye geçmedi; eski Material widget'ı gerekiyor.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,29 +61,32 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
           return Column(
             children: [
-              TableCalendar<Subscription>(
-                locale: 'tr_TR',
-                firstDay: DateTime(2000),
-                lastDay: DateTime(2100),
-                focusedDay: _focusedDay,
-                startingDayOfWeek: StartingDayOfWeek.monday,
-                calendarFormat: CalendarFormat.month,
-                availableCalendarFormats: const {CalendarFormat.month: 'Ay'},
-                headerStyle: const HeaderStyle(
-                  formatButtonVisible: false,
-                  titleCentered: true,
+              legacy.Material(
+                type: legacy.MaterialType.transparency,
+                child: TableCalendar<Subscription>(
+                  locale: 'tr_TR',
+                  firstDay: DateTime(2000),
+                  lastDay: DateTime(2100),
+                  focusedDay: _focusedDay,
+                  startingDayOfWeek: StartingDayOfWeek.monday,
+                  calendarFormat: CalendarFormat.month,
+                  availableCalendarFormats: const {CalendarFormat.month: 'Ay'},
+                  headerStyle: const HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                  ),
+                  selectedDayPredicate: (day) => isSameDay(day, _selectedDay),
+                  eventLoader: (day) => _paymentsOn(all, day),
+                  onDaySelected: (selected, focused) {
+                    setState(() {
+                      _selectedDay = selected;
+                      _focusedDay = focused;
+                    });
+                  },
+                  onPageChanged: (focused) {
+                    setState(() => _focusedDay = focused);
+                  },
                 ),
-                selectedDayPredicate: (day) => isSameDay(day, _selectedDay),
-                eventLoader: (day) => _paymentsOn(all, day),
-                onDaySelected: (selected, focused) {
-                  setState(() {
-                    _selectedDay = selected;
-                    _focusedDay = focused;
-                  });
-                },
-                onPageChanged: (focused) {
-                  setState(() => _focusedDay = focused);
-                },
               ),
               const Divider(height: 1),
               Padding(
