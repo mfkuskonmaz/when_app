@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
-  static const _seed = Color(0xFF3F51B5);
+  static const _seed = Color(0xFF1E1B4B);
 
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
+    final base = ColorScheme.fromSeed(
       seedColor: _seed,
       brightness: brightness,
     );
+    // Açık temada ikon rengi birebir ana renk olur.
+    final scheme = brightness == Brightness.light
+        ? base.copyWith(primary: _seed, onPrimary: Colors.white)
+        : base;
 
     return ThemeData(
       useMaterial3: true,
