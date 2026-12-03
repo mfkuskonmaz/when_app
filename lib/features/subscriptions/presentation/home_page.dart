@@ -41,6 +41,11 @@ class HomePage extends ConsumerWidget {
             tooltip: 'Özet',
             onPressed: () => context.push('/stats'),
           ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Ayarlar',
+            onPressed: () => context.push('/settings'),
+          ),
         ],
       ),
       body: subscriptions.when(

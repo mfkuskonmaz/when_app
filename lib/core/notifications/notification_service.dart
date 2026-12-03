@@ -15,7 +15,7 @@ class NotificationService {
   bool _initialized = false;
 
   static const _channelId = 'payment_reminders';
-  static const _daysBefore = 1;
+// static const _daysBefore = 1;
   static const _perSubscription = 6;
   static const _maxScheduled = 60;
 
@@ -52,6 +52,7 @@ class NotificationService {
   Future<void> rescheduleAll(
       List<Subscription> subscriptions, {
         DateTime? now,
+        int daysBefore = 1,
       }) async {
     try {
       await init();
@@ -66,7 +67,7 @@ class NotificationService {
           startDate: s.startDate,
           period: s.period,
           now: current,
-          daysBefore: _daysBefore,
+          daysBefore: daysBefore,
           count: _perSubscription,
         );
         for (var i = 0; i < reminders.length; i++) {
@@ -81,7 +82,7 @@ class NotificationService {
       for (final e in entries.take(_maxScheduled)) {
         await _plugin.zonedSchedule(
           id: e.id,
-          title: 'Yarın ödeme günü: ${e.sub.name}',
+          title: reminderTitle(daysBefore, e.sub.name),
           body: '${formatMoney(e.sub.amount, e.sub.currency)} · '
               '${formatDate(e.reminder.paymentDate)}',
           // Tek seferlik bir an olduğu için UTC olarak vermek yeterli.

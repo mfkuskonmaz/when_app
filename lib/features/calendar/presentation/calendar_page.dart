@@ -1,6 +1,3 @@
-// table_calendar henüz material_ui'ye geçmedi; eski Material widget'ı gerekiyor.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,6 +37,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return totals;
   }
 
+  static final _firstDay = DateTime(2000);
+  static final _lastDay = DateTime(2100);
+
+  void _changeMonth(int offset) {
+    final month = DateTime(_focusedDay.year, _focusedDay.month + offset);
+    if (month.isBefore(_firstDay) || month.isAfter(_lastDay)) return;
+    setState(() => _focusedDay = month);
+  }
+
   @override
   Widget build(BuildContext context) {
     final subscriptions = ref.watch(subscriptionsProvider);
@@ -61,32 +67,49 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
           return Column(
             children: [
-              legacy.Material(
-                type: legacy.MaterialType.transparency,
-                child: TableCalendar<Subscription>(
-                  locale: 'tr_TR',
-                  firstDay: DateTime(2000),
-                  lastDay: DateTime(2100),
-                  focusedDay: _focusedDay,
-                  startingDayOfWeek: StartingDayOfWeek.monday,
-                  calendarFormat: CalendarFormat.month,
-                  availableCalendarFormats: const {CalendarFormat.month: 'Ay'},
-                  headerStyle: const HeaderStyle(
-                    formatButtonVisible: false,
-                    titleCentered: true,
+              // table_calendar'ın kendi başlığı eski Material gerektirdiği
+              // için başlığı burada çiziyoruz.
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Önceki ay',
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: () => _changeMonth(-1),
                   ),
-                  selectedDayPredicate: (day) => isSameDay(day, _selectedDay),
-                  eventLoader: (day) => _paymentsOn(all, day),
-                  onDaySelected: (selected, focused) {
-                    setState(() {
-                      _selectedDay = selected;
-                      _focusedDay = focused;
-                    });
-                  },
-                  onPageChanged: (focused) {
-                    setState(() => _focusedDay = focused);
-                  },
-                ),
+                  Expanded(
+                    child: Text(
+                      formatMonth(_focusedDay),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Sonraki ay',
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => _changeMonth(1),
+                  ),
+                ],
+              ),
+              TableCalendar<Subscription>(
+                locale: 'tr_TR',
+                firstDay: _firstDay,
+                lastDay: _lastDay,
+                focusedDay: _focusedDay,
+                startingDayOfWeek: StartingDayOfWeek.monday,
+                calendarFormat: CalendarFormat.month,
+                availableCalendarFormats: const {CalendarFormat.month: 'Ay'},
+                headerVisible: false,
+                selectedDayPredicate: (day) => isSameDay(day, _selectedDay),
+                eventLoader: (day) => _paymentsOn(all, day),
+                onDaySelected: (selected, focused) {
+                  setState(() {
+                    _selectedDay = selected;
+                    _focusedDay = focused;
+                  });
+                },
+                onPageChanged: (focused) {
+                  setState(() => _focusedDay = focused);
+                },
               ),
               const Divider(height: 1),
               Padding(

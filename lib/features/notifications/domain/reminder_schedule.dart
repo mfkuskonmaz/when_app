@@ -42,3 +42,10 @@ List<PaymentReminder> upcomingReminders({
   }
   return result;
 }
+
+// Bildirim basligini, odemeye kac gun kala geldigine gore uretir.
+String reminderTitle(int daysBefore, String name){
+  if (daysBefore <= 0) return 'Bugün ödeme günü: $name';
+  if (daysBefore == 1) return 'Yarın ödeme günü: $name';
+  return '$daysBefore gün sonra ödeme günü: $name';
+}
