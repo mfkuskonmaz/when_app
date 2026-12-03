@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/providers.dart';
 import '../domain/payment_schedule.dart';
-import '../domain/subscription.dart';
+import '../domain/subscription.dart'; // summarize kısmını buradan alıyor
+import '../../stats/domain/spending_stats.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../notifications/data/notification_providers.dart';
 
@@ -61,18 +62,34 @@ class HomePage extends ConsumerWidget {
 
           if (items.isEmpty) return const _EmptyState();
 
-          return ListView.separated(
-            padding: const EdgeInsets.only(bottom: 88),
-            itemCount: items.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return _SubscriptionTile(
-                subscription: item.sub,
-                nextDate: item.next,
-                daysLeft: item.next.difference(today).inDays,
-              );
-            },
+          final currencies = items.map((e) => e.sub.currency).toSet().toList()
+            ..sort();
+
+          return Column(
+            children: [
+              _MonthlyTotalCard(
+                totals: {
+                  for (final c in currencies)
+                    c: summarize(list, c).monthlyTotal,
+                },
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  itemCount: items.length,
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return _SubscriptionTile(
+                      subscription: item.sub,
+                      nextDate: item.next,
+                      daysLeft: item.next.difference(today).inDays,
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -80,6 +97,45 @@ class HomePage extends ConsumerWidget {
         onPressed: () => context.push('/form'),
         icon: const Icon(Icons.add),
         label: const Text('Abonelik ekle'),
+      ),
+    );
+  }
+}
+
+/// Aylık toplam kartı. Farklı para birimleri toplanmaz, her biri ayrı satırda.
+class _MonthlyTotalCard extends StatelessWidget {
+  const _MonthlyTotalCard({required this.totals});
+
+  final Map<String, double> totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.colorScheme.onPrimaryContainer;
+
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Aylık toplam',
+              style: theme.textTheme.labelLarge?.copyWith(color: textColor),
+            ),
+            const SizedBox(height: 4),
+            for (final e in totals.entries)
+              Text(
+                formatMoney(e.value, e.key),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

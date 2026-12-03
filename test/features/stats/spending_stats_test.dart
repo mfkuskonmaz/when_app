@@ -71,6 +71,8 @@ void main(){
       expect(result.yearlyTotal, 1200);
     });
 
+
+
     test('kategorilere göre toplar', () {
       final result = summarize([
         sub(amount: 100, category: 'Müzik'),
