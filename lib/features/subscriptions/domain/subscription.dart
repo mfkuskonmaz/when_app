@@ -10,6 +10,7 @@ class Subscription {
     required this.startDate,
     this.category = 'Diğer',
     this.isActive = true,
+    this.trialEndDate,
   });
 
   final int? id;
@@ -21,6 +22,9 @@ class Subscription {
   final String category;
   final bool isActive;
 
+  /// Ücretsiz deneme süresinin bittiği gün. Deneme yoksa null.
+  final DateTime? trialEndDate;
+
   Subscription copyWith({
     int? id,
     String? name,
@@ -30,6 +34,8 @@ class Subscription {
     DateTime? startDate,
     String? category,
     bool? isActive,
+    DateTime? trialEndDate,
+    bool clearTrialEndDate = false,
   }) {
     return Subscription(
       id: id ?? this.id,
@@ -40,10 +46,13 @@ class Subscription {
       startDate: startDate ?? this.startDate,
       category: category ?? this.category,
       isActive: isActive ?? this.isActive,
+      trialEndDate:
+      clearTrialEndDate ? null : (trialEndDate ?? this.trialEndDate),
     );
   }
 
   factory Subscription.fromMap(Map<String, Object?> map) {
+    final trial = map['trialEndDate'] as String?;
     return Subscription(
       id: map['id'] as int?,
       name: map['name'] as String,
@@ -53,6 +62,7 @@ class Subscription {
       startDate: DateTime.parse(map['startDate'] as String),
       category: map['category'] as String,
       isActive: (map['isActive'] as int) == 1,
+      trialEndDate: trial == null ? null : DateTime.parse(trial),
     );
   }
 
@@ -66,6 +76,7 @@ class Subscription {
       'startDate': startDate.toIso8601String(),
       'category': category,
       'isActive': isActive ? 1 : 0,
+      'trialEndDate': trialEndDate?.toIso8601String(),
     };
   }
 }

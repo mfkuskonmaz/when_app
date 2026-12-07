@@ -39,6 +39,7 @@ class SubscriptionRepository {
       startDate: r.startDate,
       category: r.category,
       isActive: r.isActive,
+      trialEndDate: r.trialEndDate,
     );
   }
 
@@ -51,6 +52,7 @@ class SubscriptionRepository {
       startDate: Value(s.startDate),
       category: Value(s.category),
       isActive: Value(s.isActive),
+      trialEndDate: Value(s.trialEndDate),
     );
   }
 }
