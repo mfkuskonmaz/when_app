@@ -9,12 +9,28 @@ import '../domain/subscription.dart'; // summarize kısmını buradan alıyor
 import '../../stats/domain/spending_stats.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../notifications/data/notification_providers.dart';
+import '../domain/subscription_filter.dart';
 
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget { // BURADA ARAMA GEÇMİŞİNİ SAKLIYORUZ !!!
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  final _searchController = TextEditingController();
+  String _query = '';
+  String? _category;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final subscriptions = ref.watch(subscriptionsProvider);
 
     return Scaffold(
@@ -36,7 +52,7 @@ class HomePage extends ConsumerWidget {
             tooltip: 'Takvim',
             onPressed: () => context.push('/calendar'),
           ),
-          IconButton( //Ekranı yazmak yetmiyor, kullanıcının oraya ulaşacağı bir yol olması gerek. tooltip ikona uzun basınca isim gösteriyor ve ekran okuyucular için erişilebilirlik sağlıyor.
+          IconButton(
             icon: const Icon(Icons.pie_chart_outline),
             tooltip: 'Özet',
             onPressed: () => context.push('/stats'),
@@ -55,19 +71,28 @@ class HomePage extends ConsumerWidget {
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
 
-          final items =
-              list
-                  .where((s) => s.isActive)
-                  .map(
-                    (s) =>
-                        (sub: s, next: nextPaymentDate(s.startDate, s.period)),
-                  )
-                  .toList()
-                ..sort((a, b) => a.next.compareTo(b.next));
+          final active = list.where((s) => s.isActive).toList();
+          if (active.isEmpty) return const _EmptyState();
 
-          if (items.isEmpty) return const _EmptyState();
+          final categories = categoriesOf(active);
+          // Seçili kategorideki son abonelik silinirse filtreyi kendiliğinden kaldır.
+          final selectedCategory =
+          categories.contains(_category) ? _category : null;
 
-          final currencies = items.map((e) => e.sub.currency).toSet().toList()
+          final filtered = filterSubscriptions(
+            active,
+            query: _query,
+            category: selectedCategory,
+          );
+
+          final items = filtered
+              .map(
+                (s) => (sub: s, next: nextPaymentDate(s.startDate, s.period)),
+          )
+              .toList()
+            ..sort((a, b) => a.next.compareTo(b.next));
+
+          final currencies = active.map((s) => s.currency).toSet().toList()
             ..sort();
 
           return Column(
@@ -78,12 +103,65 @@ class HomePage extends ConsumerWidget {
                     c: summarize(list, c).monthlyTotal,
                 },
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: 'Abonelik ara',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Temizle',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                    ),
+                  ),
+                ),
+              ),
+              if (categories.length > 1)
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: const Text('Tümü'),
+                          selected: selectedCategory == null,
+                          onSelected: (_) => setState(() => _category = null),
+                        ),
+                      ),
+                      for (final c in categories)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(c),
+                            selected: selectedCategory == c,
+                            onSelected: (_) => setState(() => _category = c),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               Expanded(
-                child: ListView.separated(
+                child: items.isEmpty
+                    ? const _NoResults()
+                    : ListView.separated(
                   padding: const EdgeInsets.only(bottom: 88),
                   itemCount: items.length,
                   separatorBuilder: (context, index) =>
-                      const Divider(height: 1),
+                  const Divider(height: 1),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     return _SubscriptionTile(
@@ -252,3 +330,17 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
+class _NoResults extends StatelessWidget {
+  const _NoResults();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        'Sonuç bulunamadı',
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
+    );
+  }
+}
+// Arama hiçbir aboneliğe uymazsa ekran boş kalmasın, kullanıcı ne olduğunu anlasın diye küçük bir mesaj gösteriyoruz.
