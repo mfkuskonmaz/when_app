@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/notifications/domain/reminder_schedule.dart';
+import '../../features/notifications/domain/trial_reminder.dart';
 import '../../features/subscriptions/domain/subscription.dart';
 import '../utils/formatters.dart';
 
@@ -59,7 +60,9 @@ class NotificationService {
       await _plugin.cancelAll();
 
       final current = now ?? DateTime.now();
-      final entries = <({int id, Subscription sub, PaymentReminder reminder})>[];
+      // Ödeme ve deneme hatırlatmaları aynı listede toplanır.
+      final entries =
+          <({int id, DateTime remindAt, String title, String body})>[];
 
       for (final s in subscriptions) {
         if (!s.isActive || s.id == null) continue;
@@ -71,22 +74,39 @@ class NotificationService {
           count: _perSubscription,
         );
         for (var i = 0; i < reminders.length; i++) {
-          entries.add((id: s.id! * 100 + i, sub: s, reminder: reminders[i]));
+          entries.add((
+            id: s.id! * 100 + i,
+            remindAt: reminders[i].remindAt,
+            title: reminderTitle(daysBefore, s.name),
+            body: '${formatMoney(s.amount, s.currency)} · '
+                '${formatDate(reminders[i].paymentDate)}',
+          ));
+        }
+
+        final trialEnd = s.trialEndDate;
+        if (trialEnd == null) continue;
+        final trials = upcomingTrialReminders(trialEnd: trialEnd, now: current);
+        for (var k = 0; k < trials.length; k++) {
+          entries.add((
+            // +10 kaydırması ödeme id'leriyle çakışmayı önler.
+            id: s.id! * 100 + 10 + k,
+            remindAt: trials[k].remindAt,
+            title: trialReminderTitle(trials[k].daysLeft, s.name),
+            body: 'İptal etmezsen ${formatMoney(s.amount, s.currency)} '
+                'ödemeye başlayacaksın.',
+          ));
         }
       }
 
-      entries.sort(
-            (a, b) => a.reminder.remindAt.compareTo(b.reminder.remindAt),
-      );
+      entries.sort((a, b) => a.remindAt.compareTo(b.remindAt));
 
       for (final e in entries.take(_maxScheduled)) {
         await _plugin.zonedSchedule(
           id: e.id,
-          title: reminderTitle(daysBefore, e.sub.name),
-          body: '${formatMoney(e.sub.amount, e.sub.currency)} · '
-              '${formatDate(e.reminder.paymentDate)}',
+          title: e.title,
+          body: e.body,
           // Tek seferlik bir an olduğu için UTC olarak vermek yeterli.
-          scheduledDate: tz.TZDateTime.from(e.reminder.remindAt, tz.UTC),
+          scheduledDate: tz.TZDateTime.from(e.remindAt, tz.UTC),
           notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
