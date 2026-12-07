@@ -38,6 +38,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   late String _currency;
   late String _category;
   late DateTime _startDate;
+  late bool _isActive;
 
   bool get _isEdit => widget.subscription != null;
 
@@ -52,6 +53,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _currency = s?.currency ?? 'TRY';
     _category = s?.category ?? _categories.first;
     _startDate = s?.startDate ?? DateTime.now();
+    _isActive = s?.isActive ?? true;
   }
   @override
   void dispose() {
@@ -85,7 +87,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       period: _period,
       startDate: _startDate,
       category: _category,
-      isActive: widget.subscription?.isActive ?? true,
+      isActive: _isActive,
     );
 
     final repository = ref.read(subscriptionRepositoryProvider);
@@ -201,6 +203,21 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               trailing: const Icon(Icons.calendar_today),
               onTap: _pickDate,
             ),
+            if (_isEdit) ...[
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Takip ediliyor'),
+                subtitle: Text(
+                  _isActive
+                      ? 'Toplama, takvime ve bildirimlere dahil'
+                      : 'Duraklatıldı: toplamdan, takvimden ve bildirimlerden çıkar',
+                ),
+                value: _isActive,
+                onChanged: (value) => setState(() => _isActive = value),
+              ),
+            ],
+
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _save,

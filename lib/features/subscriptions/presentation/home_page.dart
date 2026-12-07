@@ -68,24 +68,30 @@ class _HomePageState extends ConsumerState<HomePage> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),
         data: (list) {
+          if (list.isEmpty) return const _EmptyState();
+
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
 
           final active = list.where((s) => s.isActive).toList();
-          if (active.isEmpty) return const _EmptyState();
+          final paused = list.where((s) => !s.isActive).toList();
 
-          final categories = categoriesOf(active);
-          // Seçili kategorideki son abonelik silinirse filtreyi kendiliğinden kaldır.
+          final categories = categoriesOf(list);
           final selectedCategory =
           categories.contains(_category) ? _category : null;
 
-          final filtered = filterSubscriptions(
+          final filteredActive = filterSubscriptions(
             active,
             query: _query,
             category: selectedCategory,
           );
+          final filteredPaused = filterSubscriptions(
+            paused,
+            query: _query,
+            category: selectedCategory,
+          );
 
-          final items = filtered
+          final items = filteredActive
               .map(
                 (s) => (sub: s, next: nextPaymentDate(s.startDate, s.period)),
           )
@@ -97,12 +103,13 @@ class _HomePageState extends ConsumerState<HomePage> {
 
           return Column(
             children: [
-              _MonthlyTotalCard(
-                totals: {
-                  for (final c in currencies)
-                    c: summarize(list, c).monthlyTotal,
-                },
-              ),
+              if (currencies.isNotEmpty)
+                _MonthlyTotalCard(
+                  totals: {
+                    for (final c in currencies)
+                      c: summarize(list, c).monthlyTotal,
+                  },
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(
@@ -155,21 +162,33 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 ),
               Expanded(
-                child: items.isEmpty
+                child: items.isEmpty && filteredPaused.isEmpty
                     ? const _NoResults()
-                    : ListView.separated(
+                    : ListView(
                   padding: const EdgeInsets.only(bottom: 88),
-                  itemCount: items.length,
-                  separatorBuilder: (context, index) =>
-                  const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return _SubscriptionTile(
-                      subscription: item.sub,
-                      nextDate: item.next,
-                      daysLeft: item.next.difference(today).inDays,
-                    );
-                  },
+                  children: [
+                    for (final item in items) ...[
+                      _SubscriptionTile(
+                        subscription: item.sub,
+                        nextDate: item.next,
+                        daysLeft: item.next.difference(today).inDays,
+                      ),
+                      const Divider(height: 1),
+                    ],
+                    if (filteredPaused.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                        child: Text(
+                          'Duraklatılanlar (${filteredPaused.length})',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      for (final s in filteredPaused) ...[
+                        _SubscriptionTile(subscription: s),
+                        const Divider(height: 1),
+                      ],
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -227,13 +246,16 @@ class _MonthlyTotalCard extends StatelessWidget {
 class _SubscriptionTile extends ConsumerWidget {
   const _SubscriptionTile({
     required this.subscription,
-    required this.nextDate,
-    required this.daysLeft,
+    this.nextDate,
+    this.daysLeft,
   });
 
   final Subscription subscription;
-  final DateTime nextDate;
-  final int daysLeft;
+  final DateTime? nextDate;
+  final int? daysLeft;
+
+  /// Duraklatılmış abonelikte sonraki ödeme tarihi verilmez.
+  bool get _paused => nextDate == null;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,24 +278,35 @@ class _SubscriptionTile extends ConsumerWidget {
       onDismissed: (direction) {
         ref.read(subscriptionRepositoryProvider).delete(s.id!);
       },
-      child: ListTile(
-        leading: CircleAvatar(
-          child: Text(s.name.characters.first.toUpperCase()),
+      child: Opacity(
+        opacity: _paused ? 0.55 : 1,
+        child: ListTile(
+          leading: CircleAvatar(
+            child: Text(s.name.characters.first.toUpperCase()),
+          ),
+          title: Text(s.name),
+          subtitle: Text(
+            _paused
+                ? 'Duraklatıldı · ${s.period.label}'
+                : '${formatDate(nextDate!)} · ${s.period.label}',
+          ),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                formatMoney(s.amount, s.currency),
+                style: theme.textTheme.titleMedium,
+              ),
+              if (daysLeft != null)
+                Text(
+                  daysLeftLabel(daysLeft!),
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
+          ),
+          onTap: () => context.push('/form', extra: s),
         ),
-        title: Text(s.name),
-        subtitle: Text('${formatDate(nextDate)} · ${s.period.label}'),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              formatMoney(s.amount, s.currency),
-              style: theme.textTheme.titleMedium,
-            ),
-            Text(daysLeftLabel(daysLeft), style: theme.textTheme.bodySmall),
-          ],
-        ),
-        onTap: () => context.push('/form', extra: s),
       ),
     );
   }
