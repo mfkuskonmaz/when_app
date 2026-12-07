@@ -39,6 +39,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   late String _category;
   late DateTime _startDate;
   late bool _isActive;
+  DateTime? _trialEndDate;
 
   bool get _isEdit => widget.subscription != null;
 
@@ -54,6 +55,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _category = s?.category ?? _categories.first;
     _startDate = s?.startDate ?? DateTime.now();
     _isActive = s?.isActive ?? true;
+    _trialEndDate = s?.trialEndDate;
   }
   @override
   void dispose() {
@@ -74,6 +76,26 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _startDate = picked);
+
+    Future<void> _pickTrialDate() async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: _trialEndDate ?? DateTime.now().add(const Duration(days: 7)),
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2100),
+      );
+      if (picked != null) setState(() => _trialEndDate = picked);
+    }
+
+  }
+  Future<void> _pickTrialDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _trialEndDate ?? DateTime.now().add(const Duration(days: 7)),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) setState(() => _trialEndDate = picked);
   }
 
   Future<void> _save() async {
@@ -88,6 +110,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       startDate: _startDate,
       category: _category,
       isActive: _isActive,
+      trialEndDate: _trialEndDate,
     );
 
     final repository = ref.read(subscriptionRepositoryProvider);
@@ -202,6 +225,27 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               subtitle: Text(formatDate(_startDate)),
               trailing: const Icon(Icons.calendar_today),
               onTap: _pickDate,
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              title: const Text('Deneme süresi bitişi (isteğe bağlı)'),
+              subtitle: Text(
+                _trialEndDate == null
+                    ? 'Deneme yok'
+                    : formatDate(_trialEndDate!),
+              ),
+              trailing: _trialEndDate == null
+                  ? const Icon(Icons.hourglass_bottom)
+                  : IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: 'Denemeyi kaldır',
+                onPressed: () => setState(() => _trialEndDate = null),
+              ),
+              onTap: _pickTrialDate,
             ),
             if (_isEdit) ...[
               const SizedBox(height: 8),

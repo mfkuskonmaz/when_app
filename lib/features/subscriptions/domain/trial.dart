@@ -12,3 +12,10 @@ int? trialDaysLeft(Subscription s, DateTime now) {
 
   return days < 0 ? null : days;
 }
+/// Kalan güne göre rozet yazısını üretir.
+
+String trialLabel(int daysLeft) {
+  if (daysLeft <= 0) return 'Deneme bugün bitiyor';
+  if (daysLeft == 1) return 'Deneme yarın bitiyor';
+  return 'Deneme $daysLeft gün sonra bitiyor';
+}

@@ -38,6 +38,14 @@ void main() {
       final s = sub(trialEndDate: DateTime(2026, 12, 9));
       expect(trialDaysLeft(s, now), isNull);
     });
+
+    group('trialLabel', () {
+      test('bugün, yarın ve gün sayısı yazıları', () {
+        expect(trialLabel(0), 'Deneme bugün bitiyor');
+        expect(trialLabel(1), 'Deneme yarın bitiyor');
+        expect(trialLabel(5), 'Deneme 5 gün sonra bitiyor');
+      });
+    });
   });
 
   group('copyWith', () {

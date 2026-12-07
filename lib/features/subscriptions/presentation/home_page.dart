@@ -10,6 +10,7 @@ import '../../stats/domain/spending_stats.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../notifications/data/notification_providers.dart';
 import '../domain/subscription_filter.dart';
+import '../domain/trial.dart';
 
 class HomePage extends ConsumerStatefulWidget { // BURADA ARAMA GEÇMİŞİNİ SAKLIYORUZ !!!
   const HomePage({super.key});
@@ -261,6 +262,7 @@ class _SubscriptionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = subscription;
     final theme = Theme.of(context);
+    final trial = trialDaysLeft(s, DateTime.now());
 
     return Dismissible(
       key: ValueKey(s.id),
@@ -285,10 +287,23 @@ class _SubscriptionTile extends ConsumerWidget {
             child: Text(s.name.characters.first.toUpperCase()),
           ),
           title: Text(s.name),
-          subtitle: Text(
-            _paused
-                ? 'Duraklatıldı · ${s.period.label}'
-                : '${formatDate(nextDate!)} · ${s.period.label}',
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _paused
+                    ? 'Duraklatıldı · ${s.period.label}'
+                    : '${formatDate(nextDate!)} · ${s.period.label}',
+              ),
+              if (trial != null && !_paused)
+                Text(
+                  trialLabel(trial),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.tertiary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
           ),
           trailing: Column(
             mainAxisAlignment: MainAxisAlignment.center,
