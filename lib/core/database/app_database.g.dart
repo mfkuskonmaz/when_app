@@ -103,6 +103,17 @@ class $SubscriptionsTable extends Subscriptions
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _trialEndDateMeta = const VerificationMeta(
+    'trialEndDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> trialEndDate = GeneratedColumn<DateTime>(
+    'trial_end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -113,6 +124,7 @@ class $SubscriptionsTable extends Subscriptions
     startDate,
     category,
     isActive,
+    trialEndDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -171,6 +183,15 @@ class $SubscriptionsTable extends Subscriptions
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('trial_end_date')) {
+      context.handle(
+        _trialEndDateMeta,
+        trialEndDate.isAcceptableOrUnknown(
+          data['trial_end_date']!,
+          _trialEndDateMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -214,6 +235,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      trialEndDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}trial_end_date'],
+      ),
     );
   }
 
@@ -235,6 +260,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final DateTime startDate;
   final String category;
   final bool isActive;
+  final DateTime? trialEndDate;
   const SubscriptionRow({
     required this.id,
     required this.name,
@@ -244,6 +270,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     required this.startDate,
     required this.category,
     required this.isActive,
+    this.trialEndDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -260,6 +287,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     map['start_date'] = Variable<DateTime>(startDate);
     map['category'] = Variable<String>(category);
     map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || trialEndDate != null) {
+      map['trial_end_date'] = Variable<DateTime>(trialEndDate);
+    }
     return map;
   }
 
@@ -273,6 +303,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       startDate: Value(startDate),
       category: Value(category),
       isActive: Value(isActive),
+      trialEndDate: trialEndDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trialEndDate),
     );
   }
 
@@ -292,6 +325,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       category: serializer.fromJson<String>(json['category']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      trialEndDate: serializer.fromJson<DateTime?>(json['trialEndDate']),
     );
   }
   @override
@@ -308,6 +342,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'startDate': serializer.toJson<DateTime>(startDate),
       'category': serializer.toJson<String>(category),
       'isActive': serializer.toJson<bool>(isActive),
+      'trialEndDate': serializer.toJson<DateTime?>(trialEndDate),
     };
   }
 
@@ -320,6 +355,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     DateTime? startDate,
     String? category,
     bool? isActive,
+    Value<DateTime?> trialEndDate = const Value.absent(),
   }) => SubscriptionRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -329,6 +365,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     startDate: startDate ?? this.startDate,
     category: category ?? this.category,
     isActive: isActive ?? this.isActive,
+    trialEndDate: trialEndDate.present ? trialEndDate.value : this.trialEndDate,
   );
   SubscriptionRow copyWithCompanion(SubscriptionsCompanion data) {
     return SubscriptionRow(
@@ -340,6 +377,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       category: data.category.present ? data.category.value : this.category,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      trialEndDate: data.trialEndDate.present
+          ? data.trialEndDate.value
+          : this.trialEndDate,
     );
   }
 
@@ -353,7 +393,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('period: $period, ')
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('trialEndDate: $trialEndDate')
           ..write(')'))
         .toString();
   }
@@ -368,6 +409,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     startDate,
     category,
     isActive,
+    trialEndDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -380,7 +422,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.period == this.period &&
           other.startDate == this.startDate &&
           other.category == this.category &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.trialEndDate == this.trialEndDate);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
@@ -392,6 +435,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<DateTime> startDate;
   final Value<String> category;
   final Value<bool> isActive;
+  final Value<DateTime?> trialEndDate;
   const SubscriptionsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -401,6 +445,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.startDate = const Value.absent(),
     this.category = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.trialEndDate = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
     this.id = const Value.absent(),
@@ -411,6 +456,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     required DateTime startDate,
     this.category = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.trialEndDate = const Value.absent(),
   }) : name = Value(name),
        amount = Value(amount),
        period = Value(period),
@@ -424,6 +470,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<DateTime>? startDate,
     Expression<String>? category,
     Expression<bool>? isActive,
+    Expression<DateTime>? trialEndDate,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -434,6 +481,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (startDate != null) 'start_date': startDate,
       if (category != null) 'category': category,
       if (isActive != null) 'is_active': isActive,
+      if (trialEndDate != null) 'trial_end_date': trialEndDate,
     });
   }
 
@@ -446,6 +494,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<DateTime>? startDate,
     Value<String>? category,
     Value<bool>? isActive,
+    Value<DateTime?>? trialEndDate,
   }) {
     return SubscriptionsCompanion(
       id: id ?? this.id,
@@ -456,6 +505,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       startDate: startDate ?? this.startDate,
       category: category ?? this.category,
       isActive: isActive ?? this.isActive,
+      trialEndDate: trialEndDate ?? this.trialEndDate,
     );
   }
 
@@ -488,6 +538,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (trialEndDate.present) {
+      map['trial_end_date'] = Variable<DateTime>(trialEndDate.value);
+    }
     return map;
   }
 
@@ -501,7 +554,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('period: $period, ')
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('trialEndDate: $trialEndDate')
           ..write(')'))
         .toString();
   }
@@ -528,6 +582,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       required DateTime startDate,
       Value<String> category,
       Value<bool> isActive,
+      Value<DateTime?> trialEndDate,
     });
 typedef $$SubscriptionsTableUpdateCompanionBuilder =
     SubscriptionsCompanion Function({
@@ -539,6 +594,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime> startDate,
       Value<String> category,
       Value<bool> isActive,
+      Value<DateTime?> trialEndDate,
     });
 
 class $$SubscriptionsTableFilterComposer
@@ -588,6 +644,11 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get trialEndDate => $composableBuilder(
+    column: $table.trialEndDate,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -640,6 +701,11 @@ class $$SubscriptionsTableOrderingComposer
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get trialEndDate => $composableBuilder(
+    column: $table.trialEndDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SubscriptionsTableAnnotationComposer
@@ -674,6 +740,11 @@ class $$SubscriptionsTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get trialEndDate => $composableBuilder(
+    column: $table.trialEndDate,
+    builder: (column) => column,
+  );
 }
 
 class $$SubscriptionsTableTableManager
@@ -715,6 +786,7 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime> startDate = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> trialEndDate = const Value.absent(),
               }) => SubscriptionsCompanion(
                 id: id,
                 name: name,
@@ -724,6 +796,7 @@ class $$SubscriptionsTableTableManager
                 startDate: startDate,
                 category: category,
                 isActive: isActive,
+                trialEndDate: trialEndDate,
               ),
           createCompanionCallback:
               ({
@@ -735,6 +808,7 @@ class $$SubscriptionsTableTableManager
                 required DateTime startDate,
                 Value<String> category = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> trialEndDate = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 id: id,
                 name: name,
@@ -744,6 +818,7 @@ class $$SubscriptionsTableTableManager
                 startDate: startDate,
                 category: category,
                 isActive: isActive,
+                trialEndDate: trialEndDate,
               ),
           withReferenceMapper: (p0) => p0
               .map(

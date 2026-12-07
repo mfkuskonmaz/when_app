@@ -12,4 +12,5 @@ class Subscriptions extends Table {
   DateTimeColumn get startDate => dateTime()();
   TextColumn get category => text().withDefault(const Constant('Diğer'))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get trialEndDate => dateTime().nullable()(); // Boş sütun oluşturmak ve Deneme sürümü için kullanıyor.
 }
