@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../notifications/data/notification_providers.dart';
 import '../data/settings_providers.dart';
+import '../../../core/widgets/app_card.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -21,44 +24,61 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Hatırlatma zamanı', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Ödeme gününden ne kadar önce, sabah 09:00\'da bildirim gelsin.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          SegmentedButton<int>(
-            segments: [
-              for (final d in ReminderDaysNotifier.options)
-                ButtonSegment(value: d, label: Text(_label(d))),
-            ],
-            selected: {days},
-            onSelectionChanged: (selection) {
-              ref.read(reminderDaysProvider.notifier).set(selection.first);
-            },
+          _SectionTitle('Bildirimler'),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Hatırlatma zamanı', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Ödeme gününden ne kadar önce, sabah 09:00\'da bildirim gelsin.',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                SegmentedButton<int>(
+                  segments: [
+                    for (final d in ReminderDaysNotifier.options)
+                      ButtonSegment(value: d, label: Text(_label(d))),
+                  ],
+                  selected: {days},
+                  onSelectionChanged: (selection) {
+                    ref
+                        .read(reminderDaysProvider.notifier)
+                        .set(selection.first);
+                  },
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 24),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('İnternetten logo bul'),
-            subtitle: const Text(
-              'Listede olmayan servislerin logosu internetten indirilir',
+          _SectionTitle('Logolar'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('İnternetten logo bul'),
+              subtitle: const Text(
+                'Listede olmayan servislerin logosu internetten indirilir',
+              ),
+              value: logoLookup == true,
+              onChanged: (v) => ref.read(logoLookupProvider.notifier).set(v),
             ),
-            value: logoLookup == true,
-            onChanged: (v) => ref.read(logoLookupProvider.notifier).set(v),
           ),
           if (kDebugMode) ...[
-            const SizedBox(height: 32),
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-              icon: const Icon(Icons.notifications_active_outlined),
-              label: const Text('Test bildirimi gönder'),
-              onPressed: () async {
-                final service = ref.read(notificationServiceProvider);
-                await service.requestPermission();
-                await service.sendTest();
-              },
+            const SizedBox(height: 24),
+            _SectionTitle('Geliştirici'),
+            AppCard(
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                icon: const Icon(Icons.notifications_active_outlined),
+                label: const Text('Test bildirimi gönder'),
+                onPressed: () async {
+                  final service = ref.read(notificationServiceProvider);
+                  await service.requestPermission();
+                  await service.sendTest();
+                },
+              ),
             ),
           ],
         ],
@@ -67,4 +87,25 @@ class SettingsPage extends ConsumerWidget {
   }
 
   static String _label(int days) => days == 0 ? 'Aynı gün' : '$days gün';
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(
+        text,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }

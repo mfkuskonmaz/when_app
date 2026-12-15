@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_card.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,12 +75,8 @@ final theme = Theme.of(context);
 final entries = summary.byCategory.entries.toList()
 ..sort((a, b) => b.value.compareTo(a.value));
 
-// Renkleri temanın ana renginden türetiyoruz, sabit renk yazmıyoruz.
-final baseHue = HSLColor.fromColor(theme.colorScheme.primary).hue;
-Color colorAt(int i) {
-final hue = (baseHue + i * 360 / entries.length) % 360;
-return HSLColor.fromAHSL(1, hue, 0.55, 0.4).toColor();
-}
+// Dilimler A paletinden sırayla renklenir.
+Color colorAt(int i) => chartPalette[i % chartPalette.length];
 
   return ListView(
     padding: const EdgeInsets.all(16),
@@ -149,21 +146,28 @@ return HSLColor.fromAHSL(1, hue, 0.55, 0.4).toColor();
       ),
       const SizedBox(height: 16),
       for (var i = 0; i < entries.length; i++)
-        ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              color: colorAt(i),
-              shape: BoxShape.circle,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: colorAt(i),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(entries[i].key)),
+                Text(
+                  formatMoney(entries[i].value, currency),
+                  style: theme.textTheme.titleSmall,
+                ),
+              ],
             ),
-          ),
-          title: Text(entries[i].key),
-          trailing: Text(
-            formatMoney(entries[i].value, currency),
-            style: theme.textTheme.titleSmall,
           ),
         ),
       const SizedBox(height: 16),
@@ -185,17 +189,18 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Text(value, style: theme.textTheme.titleLarge),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: theme.textTheme.titleLarge),
+          ),
+        ],
       ),
     );
   }

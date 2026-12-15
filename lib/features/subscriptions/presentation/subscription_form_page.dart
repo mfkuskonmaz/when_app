@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/success_check.dart';
+import '../../../app/app_colors.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../logos/data/icon_storage.dart';
 import '../../logos/data/image_picker_provider.dart';
 import '../../logos/data/logo_providers.dart';
@@ -436,9 +438,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             const SizedBox(height: 16),
             ListTile(
               shape: RoundedRectangleBorder(
-                side: BorderSide(color: Theme.of(context).colorScheme.outline),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(16),
               ),
+              tileColor: context.appColors.surfaceCard,
               title: const Text('Başlangıç tarihi'),
               subtitle: Text(formatDate(_startDate)),
               trailing: const Icon(Icons.calendar_today),
@@ -447,9 +449,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             const SizedBox(height: 16),
             ListTile(
               shape: RoundedRectangleBorder(
-                side: BorderSide(color: Theme.of(context).colorScheme.outline),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(16),
               ),
+              tileColor: context.appColors.surfaceCard,
               title: const Text('Deneme süresi bitişi (isteğe bağlı)'),
               subtitle: Text(
                 _trialEndDate == null
@@ -481,9 +483,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             ],
 
             const SizedBox(height: 24),
-            FilledButton(
+            GradientButton(
+              label: _isEdit ? 'Kaydet' : 'Ekle',
               onPressed: _save,
-              child: Text(_isEdit ? 'Kaydet' : 'Ekle'),
             ),
           ],
         ),

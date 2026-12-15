@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:when_app/app/app.dart';
@@ -31,7 +32,10 @@ class _FakeLogoFetcher implements LogoFetcher {
 Future<void> pumpApp(
   WidgetTester tester, {
   List<Subscription> subs = const [],
+  Brightness platformBrightness = Brightness.light,
 }) async {
+  tester.platformDispatcher.platformBrightnessTestValue = platformBrightness;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   // Router global olduğu için testler arasında konum sıfırlanır.

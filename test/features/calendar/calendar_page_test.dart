@@ -29,11 +29,11 @@ void main() {
     // Ay adı hem takvim başlığında hem de toplam satırında görünür.
     await tester.tap(find.byTooltip('Sonraki ay'));
     await tester.pumpAndSettle();
-    expect(find.text(nextMonth), findsNWidgets(2));
+    expect(find.text(nextMonth), findsOneWidget);
 
     await tester.tap(find.byTooltip('Önceki ay'));
     await tester.pumpAndSettle();
-    expect(find.text(thisMonth), findsNWidgets(2));
+    expect(find.text(thisMonth), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
