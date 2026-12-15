@@ -51,6 +51,7 @@ class Subscription {
     IconSource? iconSource,
     String? website,
     bool clearIcon = false,
+    bool clearWebsite = false,
   }) {
     return Subscription(
       id: id ?? this.id,
@@ -65,7 +66,7 @@ class Subscription {
       clearTrialEndDate ? null : (trialEndDate ?? this.trialEndDate),
       iconPath: clearIcon ? null : (iconPath ?? this.iconPath),
       iconSource: clearIcon ? null : (iconSource ?? this.iconSource),
-      website: website ?? this.website,
+      website: clearWebsite ? null : (website ?? this.website),
     );
   }
 

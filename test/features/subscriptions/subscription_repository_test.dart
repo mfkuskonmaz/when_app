@@ -55,7 +55,7 @@ void main() {
     expect(list, isEmpty);
   });
 
-  test('ikon ve website kaydedilir, setIcon günceller, clearIcon temizler',
+  test('ikon ve website kaydedilir, setIcon günceller ve temizler',
       () async {
     final id = await repo.add(sample().copyWith(
       iconPath: '/a.png',
@@ -73,10 +73,33 @@ void main() {
     expect(s.iconSource, IconSource.downloaded);
     expect(s.website, 'netflix.com');
 
-    await repo.update(s.copyWith(clearIcon: true));
+    await repo.setIcon(id, path: null, source: null);
     s = (await repo.watchAll().first).single;
     expect(s.iconPath, isNull);
     expect(s.iconSource, isNull);
     expect(s.website, 'netflix.com');
+  });
+
+  test('update ikon sütunlarına dokunmaz', () async {
+    final id = await repo.add(sample());
+    final formCopy = (await repo.watchAll().first).single;
+    // Form açıkken arka plan senkronu logo yazar.
+    await repo.setIcon(id, path: '/logo.png', source: IconSource.downloaded);
+
+    await repo.update(formCopy.copyWith(name: 'Netflix HD'));
+
+    final s = (await repo.watchAll().first).single;
+    expect(s.name, 'Netflix HD');
+    expect(s.iconPath, '/logo.png');
+    expect(s.iconSource, IconSource.downloaded);
+  });
+
+  test('clearWebsite web sitesini siler', () async {
+    await repo.add(sample().copyWith(website: 'netflix.com'));
+    final s = (await repo.watchAll().first).single;
+
+    await repo.update(s.copyWith(clearWebsite: true));
+
+    expect((await repo.watchAll().first).single.website, isNull);
   });
 }

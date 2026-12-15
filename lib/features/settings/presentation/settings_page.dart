@@ -10,6 +10,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(reminderDaysProvider);
+    final logoLookup = ref.watch(logoLookupProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -36,6 +37,16 @@ class SettingsPage extends ConsumerWidget {
             onSelectionChanged: (selection) {
               ref.read(reminderDaysProvider.notifier).set(selection.first);
             },
+          ),
+          const SizedBox(height: 24),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('İnternetten logo bul'),
+            subtitle: const Text(
+              'Listede olmayan servislerin logosu internetten indirilir',
+            ),
+            value: logoLookup == true,
+            onChanged: (v) => ref.read(logoLookupProvider.notifier).set(v),
           ),
           if (kDebugMode) ...[
             const SizedBox(height: 32),

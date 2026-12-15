@@ -3,8 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../logos/data/icon_storage.dart';
+import '../../logos/data/image_picker_provider.dart';
+import '../../logos/data/logo_providers.dart';
+import '../../logos/domain/brand_catalog.dart';
+import '../../logos/domain/domain_guess.dart';
+import '../../logos/presentation/subscription_avatar.dart';
+import '../../settings/data/settings_providers.dart';
 import '../data/providers.dart';
+import '../data/subscription_repository.dart';
 import '../domain/billing_period.dart';
+import '../domain/icon_source.dart';
 import '../domain/subscription.dart';
 import '../../notifications/data/notification_providers.dart';
 
@@ -19,6 +28,8 @@ const _categories = [
   'Eğitim',
   'Diğer',
 ];
+
+enum _IconAction { pick, removePhoto }
 
 class SubscriptionFormPage extends ConsumerStatefulWidget {
   const SubscriptionFormPage({super.key, this.subscription});
@@ -41,13 +52,31 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   late bool _isActive;
   DateTime? _trialEndDate;
 
+  late final TextEditingController _websiteController;
+  final _nameFocus = FocusNode();
+  // Kullanıcı web sitesini elle yazdıysa ad değişince üzerine yazılmaz.
+  late bool _websiteEdited;
+  // Galeriden yeni seçilen, henüz kopyalanmamış dosya.
+  String? _pickedPhoto;
+  // Mevcut galeri fotoğrafı kaldırıldı; dosya kayıtta silinir.
+  bool _photoRemoved = false;
+  bool _consentAsked = false;
+
   bool get _isEdit => widget.subscription != null;
 
   @override
   void initState(){
     super.initState();
     final s = widget.subscription;
-    _nameController = TextEditingController(text: s?.name ?? '');
+    _nameController = TextEditingController(text: s?.name ?? '')
+      ..addListener(_onNameChanged);
+    _websiteController = TextEditingController(
+      text: s?.website ?? guessDomain(s?.name ?? '') ?? '',
+    );
+    _websiteEdited = s?.website != null;
+    _nameFocus.addListener(() {
+      if (!_nameFocus.hasFocus) _askLogoConsent();
+    });
     _amountController = TextEditingController(text: s?.amount.toString().replaceAll('.',','),
     );
     _period = s?.period ?? BillingPeriod.monthly;
@@ -61,7 +90,119 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   void dispose() {
     _nameController.dispose();
     _amountController.dispose();
+    _websiteController.dispose();
+    _nameFocus.dispose();
     super.dispose();
+  }
+
+  void _onNameChanged() {
+    if (!_websiteEdited) {
+      _websiteController.text = guessDomain(_nameController.text) ?? '';
+    }
+    setState(() {}); // avatar ve web sitesi alanı ada göre güncellenir
+  }
+
+  bool get _needsLogoLookup =>
+      _nameController.text.trim().isNotEmpty &&
+      matchBrand(_nameController.text) == null;
+
+  bool _websiteVisible(bool? logoLookup) =>
+      logoLookup == true && _needsLogoLookup;
+
+  bool get _hasGalleryPhoto =>
+      _pickedPhoto != null ||
+      (widget.subscription?.iconSource == IconSource.gallery && !_photoRemoved);
+
+  /// İnternetten logo izni henüz sorulmadıysa bu oturumda bir kez sorar.
+  Future<void> _askLogoConsent() async {
+    if (!mounted ||
+        _consentAsked ||
+        !_needsLogoLookup ||
+        ref.read(logoLookupProvider) != null ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    _consentAsked = true;
+    final allow = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Logo bulunsun mu?'),
+        content: const Text(
+          'Listede olmayan servislerin logosunu internetten bulayım mı?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Hayır'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Evet'),
+          ),
+        ],
+      ),
+    );
+    if (allow != null && mounted) {
+      await ref.read(logoLookupProvider.notifier).set(allow);
+    }
+  }
+
+  /// Formdaki değerlerle avatar önizlemesi için geçici abonelik.
+  Subscription get _preview {
+    final original = widget.subscription;
+    final keepOriginal = !_photoRemoved && _pickedPhoto == null;
+    return Subscription(
+      name: _nameController.text,
+      amount: 0,
+      period: _period,
+      startDate: _startDate,
+      iconPath: _pickedPhoto ?? (keepOriginal ? original?.iconPath : null),
+      iconSource: _pickedPhoto != null
+          ? IconSource.gallery
+          : (keepOriginal ? original?.iconSource : null),
+    );
+  }
+
+  Future<void> _chooseIcon() async {
+    final action = await showModalBottomSheet<_IconAction>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeriden seç'),
+              onTap: () => Navigator.pop(context, _IconAction.pick),
+            ),
+            if (_hasGalleryPhoto) ...[
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: const Text('Logoyu kullan'),
+                onTap: () => Navigator.pop(context, _IconAction.removePhoto),
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Kaldır'),
+                onTap: () => Navigator.pop(context, _IconAction.removePhoto),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    switch (action) {
+      case _IconAction.pick:
+        final path = await ref.read(imagePickerProvider)();
+        if (path != null && mounted) setState(() => _pickedPhoto = path);
+      case _IconAction.removePhoto:
+        setState(() {
+          _pickedPhoto = null;
+          _photoRemoved = widget.subscription?.iconSource == IconSource.gallery;
+        });
+      case null:
+        break;
+    }
   }
 
   double? _parseAmount(String text) {
@@ -89,7 +230,10 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    await _askLogoConsent();
+    if (!mounted) return;
 
+    final website = _websiteController.text.trim();
     final subscription = Subscription(
       id: widget.subscription?.id,
       name: _nameController.text.trim(),
@@ -100,23 +244,66 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       category: _category,
       isActive: _isActive,
       trialEndDate: _trialEndDate,
+      // Alan gizliyse (marka eşleşti ya da izin yok) mevcut değer korunur.
+      website: _websiteVisible(ref.read(logoLookupProvider))
+          ? (website.isEmpty ? null : website)
+          : widget.subscription?.website,
     );
 
     final repository = ref.read(subscriptionRepositoryProvider);
+    final storage = ref.read(iconStorageProvider);
+    final notifications = ref.read(notificationServiceProvider);
+    final int id;
     if (_isEdit) {
+      id = subscription.id!;
       await repository.update(subscription);
     } else {
-      await repository.add(subscription);
-      await ref.read(notificationServiceProvider).requestPermission();
+      id = await repository.add(subscription);
+      await notifications.requestPermission();
 
     }
+    await _saveIcon(repository, storage, subscription.copyWith(id: id));
 
     if (!mounted) return;
     context.pop();
   }
 
+  /// Görsel değişikliklerini [SubscriptionRepository.setIcon] ile yazar ve
+  /// artık kullanılmayan dosyayı siler.
+  Future<void> _saveIcon(
+    SubscriptionRepository repository,
+    IconStorage storage,
+    Subscription saved,
+  ) async {
+    final id = saved.id!;
+    final original = widget.subscription;
+    final oldPath = original?.iconPath;
+    // İndirilen logo eski alan adına aitse temizlenir; senkron yeniden indirir.
+    final staleLogo = original != null &&
+        original.iconSource == IconSource.downloaded &&
+        _logoDomain(saved) != _logoDomain(original);
+
+    if (_pickedPhoto != null) {
+      final path = await storage.copyFile(id, _pickedPhoto!);
+      await repository.setIcon(id, path: path, source: IconSource.gallery);
+      await _deleteQuietly(storage, oldPath);
+    } else if (_photoRemoved || staleLogo) {
+      await repository.setIcon(id, path: null, source: null);
+      await _deleteQuietly(storage, oldPath);
+    }
+  }
+
+  static String? _logoDomain(Subscription s) =>
+      s.website ?? guessDomain(s.name);
+
+  // Eski dosya silinemezse kayıt yine de tamamlanır.
+  static Future<void> _deleteQuietly(IconStorage storage, String? path) =>
+      storage.delete(path).catchError((_) {});
+
   @override
   Widget build(BuildContext context) {
+    final showWebsite = _websiteVisible(ref.watch(logoLookupProvider));
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? 'Aboneliği düzenle' : 'Yeni abonelik'),
@@ -126,8 +313,20 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Center(
+              child: Tooltip(
+                message: 'Görseli değiştir',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(26),
+                  onTap: _chooseIcon,
+                  child: SubscriptionAvatar(subscription: _preview, size: 88),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _nameController,
+              focusNode: _nameFocus,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Ad',
@@ -141,6 +340,20 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 return null;
               },
             ),
+            if (showWebsite) ...[
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _websiteController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Web sitesi',
+                  hintText: 'ornek.com',
+                  helperText: 'Logo bu siteden bulunur (isteğe bağlı)',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (_) => _websiteEdited = true,
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

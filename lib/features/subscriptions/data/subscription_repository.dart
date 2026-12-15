@@ -21,12 +21,19 @@ class SubscriptionRepository {
     return _db.into(_db.subscriptions).insert(_toCompanion(s));
   }
 
+  /// Görsel sütunlarını yazmaz: form açıkken arka planda indirilen logo
+  /// ezilmesin. Görsel değişiklikleri [setIcon] ile yapılır.
   Future<void> update(Subscription s) {
     return (_db.update(_db.subscriptions)..where((t) => t.id.equals(s.id!)))
-        .write(_toCompanion(s));
+        .write(
+          _toCompanion(s).copyWith(
+            iconPath: const Value.absent(),
+            iconSource: const Value.absent(),
+          ),
+        );
   }
 
-  /// Yalnızca görsel sütunlarını yazar; arka plan servisi kullanır.
+  /// Yalnızca görsel sütunlarını yazar.
   Future<void> setIcon(
     int id, {
     required String? path,

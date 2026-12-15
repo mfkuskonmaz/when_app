@@ -148,9 +148,9 @@ void main() {
     await service.syncMissing(subs);
 
     final saved = (await repo.watchAll().first).single;
-    await repo.update(
-      saved.copyWith(website: 'b.com', clearIcon: true),
-    );
+    // Form böyle yapar: update ikon sütunlarına dokunmaz, ikon setIcon ile silinir.
+    await repo.update(saved.copyWith(website: 'b.com'));
+    await repo.setIcon(saved.id!, path: null, source: null);
     await service.syncMissing(await repo.watchAll().first);
 
     expect(fetcher.domains, ['a.com', 'b.com']);

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/days_chip.dart';
+import '../../../logos/data/logo_providers.dart';
 import '../../../logos/presentation/subscription_avatar.dart';
 import '../../data/providers.dart';
 import '../../domain/subscription.dart';
@@ -53,8 +54,10 @@ class SubscriptionCard extends ConsumerWidget {
           ),
         ),
         confirmDismiss: (direction) => _confirmDelete(context, s.name),
-        onDismissed: (direction) {
-          ref.read(subscriptionRepositoryProvider).delete(s.id!);
+        onDismissed: (direction) async {
+          final storage = ref.read(iconStorageProvider);
+          await ref.read(subscriptionRepositoryProvider).delete(s.id!);
+          await storage.delete(s.iconPath).catchError((_) {});
         },
         child: Opacity(
           opacity: _paused ? 0.55 : 1,
