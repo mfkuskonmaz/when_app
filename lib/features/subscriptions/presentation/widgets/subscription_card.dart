@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/days_chip.dart';
+import '../../../logos/presentation/subscription_avatar.dart';
 import '../../data/providers.dart';
 import '../../domain/subscription.dart';
 import '../../domain/trial.dart';
@@ -71,7 +72,7 @@ class SubscriptionCard extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    leading ?? _InitialLeading(name: s.name),
+                    leading ?? SubscriptionAvatar(subscription: s),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -142,34 +143,6 @@ class SubscriptionCard extends ConsumerWidget {
             child: const Text('Sil'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Görsel verilmediğinde kullanılan baş harfli yuvarlak kare.
-class _InitialLeading extends StatelessWidget {
-  const _InitialLeading({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.urgencyBg(Urgency.far),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Text(
-        name.characters.first.toUpperCase(),
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: colors.urgencyFg(Urgency.far),
-              fontWeight: FontWeight.w700,
-            ),
       ),
     );
   }

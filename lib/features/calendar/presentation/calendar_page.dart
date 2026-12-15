@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../logos/presentation/subscription_avatar.dart';
 import '../../subscriptions/data/providers.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
 import '../../subscriptions/domain/subscription.dart';
@@ -148,9 +149,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   children: [
                     for (final s in selectedPayments)
                       ListTile(
-                        leading: CircleAvatar(
-                          child: Text(s.name.characters.first.toUpperCase()),
-                        ),
+                        leading: SubscriptionAvatar(subscription: s),
                         title: Text(s.name),
                         subtitle: Text(s.period.label),
                         trailing: Text(
