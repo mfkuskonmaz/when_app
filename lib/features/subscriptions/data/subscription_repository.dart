@@ -44,6 +44,21 @@ class SubscriptionRepository {
     );
   }
 
+  /// Görseli yalnızca satırda henüz görsel yoksa yazar; yazdıysa true döner.
+  /// Arka plan indirmesi bu sırada atanmış bir fotoğrafı ezmesin diye.
+  Future<bool> setIconIfEmpty(
+    int id, {
+    required String path,
+    required IconSource source,
+  }) async {
+    final changed = await (_db.update(_db.subscriptions)
+          ..where((t) => t.id.equals(id) & t.iconPath.isNull()))
+        .write(
+      SubscriptionsCompanion(iconPath: Value(path), iconSource: Value(source)),
+    );
+    return changed > 0;
+  }
+
   Future<void> delete(int id) {
     return (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
   }

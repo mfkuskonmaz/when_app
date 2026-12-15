@@ -168,4 +168,23 @@ void main() {
 
     expect(fetcher.domains, ['yanlis.com', 'dogru.com']);
   });
+
+  test('indirme sürerken ikon atanırsa ezilmez, indirilen dosya silinir',
+      () async {
+    final subs = await seed([sub('Kendi2')]);
+    final id = subs.single.id!;
+
+    final running = service.syncMissing(subs);
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    // Form galeri fotoğrafını indirme bitmeden yazar.
+    await repo.setIcon(id, path: '/galeri.jpg', source: IconSource.gallery);
+    await running;
+
+    final s = (await repo.watchAll().first).single;
+    expect(fetcher.domains, ['kendi2.com']);
+    expect(s.iconPath, '/galeri.jpg');
+    expect(s.iconSource, IconSource.gallery);
+    final icons = Directory('${dir.path}/icons');
+    expect(icons.existsSync() ? icons.listSync() : const [], isEmpty);
+  });
 }

@@ -233,10 +233,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     await _askLogoConsent();
     if (!mounted) return;
 
+    final name = _nameController.text.trim();
     final website = _websiteController.text.trim();
     final subscription = Subscription(
       id: widget.subscription?.id,
-      name: _nameController.text.trim(),
+      name: name,
       amount: _parseAmount(_amountController.text)!,
       currency: _currency,
       period: _period,
@@ -245,8 +246,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       isActive: _isActive,
       trialEndDate: _trialEndDate,
       // Alan gizliyse (marka eşleşti ya da izin yok) mevcut değer korunur.
+      // Adın tahmini saklanmaz; böylece ad değişince tahmin de değişir.
       website: _websiteVisible(ref.read(logoLookupProvider))
-          ? (website.isEmpty ? null : website)
+          ? (website.isEmpty || website == guessDomain(name) ? null : website)
           : widget.subscription?.website,
     );
 
@@ -284,8 +286,15 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
         _logoDomain(saved) != _logoDomain(original);
 
     if (_pickedPhoto != null) {
-      final path = await storage.copyFile(id, _pickedPhoto!);
-      await repository.setIcon(id, path: path, source: IconSource.gallery);
+      String? copied;
+      try {
+        copied = await storage.copyFile(id, _pickedPhoto!);
+        await repository.setIcon(id, path: copied, source: IconSource.gallery);
+      } catch (_) {
+        // Abonelik kaydedildi; fotoğrafsız kalır, kayıt yarım bırakılmaz.
+        await _deleteQuietly(storage, copied);
+        return;
+      }
       await _deleteQuietly(storage, oldPath);
     } else if (_photoRemoved || staleLogo) {
       await repository.setIcon(id, path: null, source: null);

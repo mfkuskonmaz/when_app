@@ -61,7 +61,13 @@ class LogoSyncService {
         final bytes = await fetcher.fetch(domain);
         if (bytes == null) continue;
         path = await storage.saveBytes(id, bytes, ext: 'png');
-        await repo.setIcon(id, path: path, source: IconSource.downloaded);
+        final saved = await repo.setIconIfEmpty(
+          id,
+          path: path,
+          source: IconSource.downloaded,
+        );
+        // İndirme sürerken görsel atandıysa (ör. galeri fotoğrafı) dosya atılır.
+        if (!saved) await storage.delete(path);
       } catch (_) {
         await storage.delete(path).catchError((_) {});
       }

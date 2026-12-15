@@ -102,4 +102,21 @@ void main() {
 
     expect((await repo.watchAll().first).single.website, isNull);
   });
+
+  test('setIconIfEmpty yalnızca ikonu boş satırı yazar', () async {
+    final id = await repo.add(sample());
+
+    expect(
+      await repo.setIconIfEmpty(id, path: '/a.png', source: IconSource.downloaded),
+      isTrue,
+    );
+    expect(
+      await repo.setIconIfEmpty(id, path: '/b.png', source: IconSource.downloaded),
+      isFalse,
+    );
+
+    final s = (await repo.watchAll().first).single;
+    expect(s.iconPath, '/a.png');
+    expect(s.iconSource, IconSource.downloaded);
+  });
 }

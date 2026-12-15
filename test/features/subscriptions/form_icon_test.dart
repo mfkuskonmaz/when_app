@@ -27,6 +27,14 @@ class _FakeNotificationService extends NotificationService {
   Future<bool> requestPermission() async => true;
 }
 
+class _FailingCopyStorage extends IconStorage {
+  _FailingCopyStorage(Directory dir) : super(() async => dir);
+
+  @override
+  Future<String> copyFile(int subId, String sourcePath) async =>
+      throw const FileSystemException('kopyalanamadı');
+}
+
 class FormEnv {
   FormEnv(this.prefs, this.repo, this.iconDir, this.photo);
 
@@ -57,6 +65,7 @@ Future<FormEnv> pumpForm(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   Subscription? existing,
+  IconStorage Function(Directory iconDir)? storage,
 }) async {
   // Formun tamamı (kaydet düğmesi dahil) ekrana sığsın.
   tester.view.physicalSize = const Size(1080, 2400);
@@ -99,7 +108,9 @@ Future<FormEnv> pumpForm(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         databaseProvider.overrideWithValue(db),
-        iconStorageProvider.overrideWithValue(IconStorage(() async => iconDir)),
+        iconStorageProvider.overrideWithValue(
+          storage?.call(iconDir) ?? IconStorage(() async => iconDir),
+        ),
         imagePickerProvider.overrideWithValue(() async => photo.path),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
@@ -238,6 +249,34 @@ void main() {
     await _tapAndWait(tester, find.text('Ekle'));
 
     expect((await _single(tester, env)).website, 'servisim.io');
+  });
+
+  testWidgets('adın tahmini olan web sitesi null saklanır',
+      (tester) async {
+    final env = await pumpForm(tester, prefs: {'logo_lookup': true});
+    await tester.enterText(_field('Tutar'), '50');
+    await tester.enterText(_field('Ad'), 'Benim Servisim');
+    await _tapAndWait(tester, find.text('Ekle'));
+
+    expect((await _single(tester, env)).website, isNull);
+  });
+
+  testWidgets('görsel kopyalanamazsa abonelik bir kez fotoğrafsız kaydedilir',
+      (tester) async {
+    final env = await pumpForm(
+      tester,
+      prefs: {'logo_lookup': false},
+      storage: _FailingCopyStorage.new,
+    );
+    await _pickPhoto(tester);
+    await tester.enterText(_field('Ad'), 'Benim Servisim');
+    await tester.enterText(_field('Tutar'), '50');
+    await _tapAndWait(tester, find.text('Ekle'));
+
+    expect(find.text('Ana sayfa'), findsOneWidget);
+    final s = await _single(tester, env); // tam olarak bir kayıt
+    expect(s.iconPath, isNull);
+    expect(s.iconSource, isNull);
   });
 
   testWidgets('galeriden seçilen görsel kayıtta gallery olarak saklanır',
