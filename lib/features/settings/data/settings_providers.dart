@@ -26,3 +26,19 @@ class ReminderDaysNotifier extends Notifier<int> {
 final reminderDaysProvider = NotifierProvider<ReminderDaysNotifier , int>(
   ReminderDaysNotifier.new,
 );
+// Internetten logo aranmasina izin. null = kullanici henuz karar vermedi.
+class LogoLookupNotifier extends Notifier<bool?> {
+  static const _key = 'logo_lookup';
+
+  @override
+  bool? build() => ref.watch(sharedPreferencesProvider).getBool(_key);
+
+  Future<void> set(bool v) async {
+    state = v;
+    await ref.read(sharedPreferencesProvider).setBool(_key, v);
+  }
+}
+
+final logoLookupProvider = NotifierProvider<LogoLookupNotifier, bool?>(
+  LogoLookupNotifier.new,
+);

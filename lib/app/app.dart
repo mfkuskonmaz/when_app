@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/logos/data/logo_providers.dart';
 import '../features/notifications/data/notification_providers.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -11,6 +12,7 @@ class WhenApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(reminderSyncProvider);
+    ref.watch(logoSyncProvider);
 
     return MaterialApp.router(
       title: 'WhenApp',

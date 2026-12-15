@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:when_app/app/app.dart';
 import 'package:when_app/app/router.dart';
 import 'package:when_app/core/notifications/notification_service.dart';
+import 'package:when_app/features/logos/data/logo_fetcher.dart';
+import 'package:when_app/features/logos/data/logo_providers.dart';
 import 'package:when_app/features/notifications/data/notification_providers.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
@@ -16,6 +20,11 @@ class _FakeNotificationService extends NotificationService {
     DateTime? now,
     int daysBefore = 1,
   }) async {}
+}
+
+class _FakeLogoFetcher implements LogoFetcher {
+  @override
+  Future<Uint8List?> fetch(String domain) async => null;
 }
 
 /// Uygulamayı test override'ları ile açar ve oturumu bekler.
@@ -32,6 +41,7 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         subscriptionsProvider.overrideWith((ref) => Stream.value(subs)),
+        logoFetcherProvider.overrideWithValue(_FakeLogoFetcher()),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
         ),
