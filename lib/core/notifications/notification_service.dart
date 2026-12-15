@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/notifications/domain/reminder_schedule.dart';
 import '../../features/notifications/domain/trial_reminder.dart';
+import '../../features/subscriptions/domain/billing_period.dart';
 import '../../features/subscriptions/domain/subscription.dart';
 import '../utils/formatters.dart';
 
@@ -17,8 +18,22 @@ class NotificationService {
 
   static const _channelId = 'payment_reminders';
 // static const _daysBefore = 1;
-  static const _perSubscription = 6;
-  static const _maxScheduled = 60;
+  // Uygulama açılmadığı sürece bildirimler yenilenemediği için ufku geniş tutuyoruz:
+  // haftalıkta ~3 ay, aylıkta 1 yıl, yıllıkta 3 yıl.
+  static const _maxScheduled = 150;
+  // Deneme hatırlatma id'leri ödeme id'leriyle çakışmasın diye bu kadar kaydırılır.
+  static const _trialIdOffset = 50;
+
+  static int _countFor(BillingPeriod period) {
+    switch (period) {
+      case BillingPeriod.weekly:
+        return 12;
+      case BillingPeriod.monthly:
+        return 12;
+      case BillingPeriod.yearly:
+        return 3;
+    }
+  }
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -71,7 +86,7 @@ class NotificationService {
           period: s.period,
           now: current,
           daysBefore: daysBefore,
-          count: _perSubscription,
+          count: _countFor(s.period),
           trialEnd: s.trialEndDate,
         );
         for (var i = 0; i < reminders.length; i++) {
@@ -89,8 +104,7 @@ class NotificationService {
         final trials = upcomingTrialReminders(trialEnd: trialEnd, now: current);
         for (var k = 0; k < trials.length; k++) {
           entries.add((
-            // +10 kaydırması ödeme id'leriyle çakışmayı önler.
-            id: s.id! * 100 + 10 + k,
+            id: s.id! * 100 + _trialIdOffset + k,
             remindAt: trials[k].remindAt,
             title: trialReminderTitle(trials[k].daysLeft, s.name),
             body: 'İptal etmezsen ${formatMoney(s.amount, s.currency)} '
