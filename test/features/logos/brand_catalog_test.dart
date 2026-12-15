@@ -25,14 +25,31 @@ void main() {
     expect(matchBrand('PSNX'), isNull);
   });
 
+  test('önek eşleşmesi yalnızca tam kelimelerde', () {
+    for (final n in [
+      'Epic Kitchen',
+      'Epicurious',
+      'Gemini Fitness',
+      "Applebee's",
+      'Steamboat Kafe',
+      'Paramount Hotel',
+      'Plexiglass',
+      'Zoomer',
+    ]) {
+      expect(matchBrand(n), isNull, reason: n);
+    }
+    expect(matchBrand('Apple TV+')?.slug, 'appletv');
+    expect(matchBrand('Epic Games')?.slug, 'epicgames');
+    expect(matchBrand('Google Gemini Pro')?.slug, 'googlegemini');
+  });
+
   test('katalog 50-60 marka, slug tekil, her asset dosyası var', () {
     expect(brandCatalog.length, inInclusiveRange(50, 60));
-    expect(
-      brandCatalog.map((b) => b.slug).toSet().length,
-      brandCatalog.length,
-    );
+    expect(brandCatalog.map((b) => b.slug).toSet().length, brandCatalog.length);
     for (final b in brandCatalog) {
-      expect(File(b.asset).existsSync(), isTrue, reason: b.slug);
+      final f = File(b.asset);
+      expect(f.existsSync(), isTrue, reason: b.slug);
+      expect(f.readAsStringSync(), contains('<svg'), reason: b.slug);
     }
   });
 
