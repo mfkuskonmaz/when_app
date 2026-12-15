@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Seçili öğenin arkasındaki hapın yaylanarak kaydığı alt menü.
@@ -22,6 +24,9 @@ class AppNavBar extends StatelessWidget {
     final navTheme = NavigationBarTheme.of(context);
     final instant = MediaQuery.of(context).disableAnimations;
     final lastIndex = _items.length - 1;
+    // Etiket yüksekliği yazı ölçeğiyle büyür; menü taşmasın diye yükseklik buna göre hesaplanır.
+    final labelHeight = MediaQuery.textScalerOf(context).scale(12) * 1.4;
+    final barHeight = math.max(56.0, _pillSize.height + 4 + labelHeight);
 
     return Material(
       color: navTheme.backgroundColor ?? scheme.surface,
@@ -31,7 +36,7 @@ class AppNavBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
           child: SizedBox(
-            height: 56,
+            height: barHeight,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final itemWidth = constraints.maxWidth / _items.length;

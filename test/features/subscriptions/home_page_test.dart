@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:when_app/core/utils/formatters.dart';
 import 'package:when_app/core/widgets/days_chip.dart';
+import 'package:when_app/core/widgets/staggered_entrance.dart';
+import 'package:when_app/features/subscriptions/presentation/widgets/subscription_card.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
@@ -37,5 +39,42 @@ void main() {
     ]);
     expect(tester.takeException(), isNull);
     expect(find.text(formatMoney(9.99, 'USD')), findsWidgets);
+  });
+
+  testWidgets('aramada giriş animasyonu yeniden oynamaz', (tester) async {
+    await pumpApp(tester, subs: [sub(name: 'Netflix'), sub(name: 'Spotify')]);
+    await tester.enterText(find.byType(TextField).first, 'Net');
+    await tester.pumpAndSettle();
+    expect(find.text('Spotify'), findsNothing);
+    // Arama temizlenince Spotify kartı yeniden oluşur; animasyon oynamamalı.
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pump();
+    expect(find.text('Spotify'), findsOneWidget);
+    final fades = tester.widgetList<FadeTransition>(find.descendant(
+      of: find.byType(StaggeredEntrance),
+      matching: find.byType(FadeTransition),
+    ));
+    for (final f in fades) {
+      expect(f.opacity.value, 1.0);
+    }
+    expect(find.text('Netflix'), findsOneWidget);
+  });
+
+  testWidgets('kart gölgesi Material dışında, dış gölge olarak çizilir',
+      (tester) async {
+    await pumpApp(tester, subs: [sub(name: 'Netflix')]);
+    final card = find.byType(SubscriptionCard);
+    final shadowed = find.descendant(
+      of: card,
+      matching: find.byWidgetPredicate((w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          ((w.decoration as BoxDecoration).boxShadow?.isNotEmpty ?? false)),
+    );
+    expect(shadowed, findsOneWidget);
+    expect(
+      find.descendant(of: shadowed, matching: find.byType(InkWell)),
+      findsWidgets,
+    );
   });
 }

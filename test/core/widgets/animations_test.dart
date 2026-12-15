@@ -210,4 +210,20 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('AppNavBar büyük yazı ölçeğinde taşmaz', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
+          child: Scaffold(
+            bottomNavigationBar: AppNavBar(currentIndex: 0, onTap: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Ana sayfa'), findsOneWidget);
+  });
 }
