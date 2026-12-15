@@ -139,6 +139,18 @@ Future<void> _tapAndWait(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
     await Future<void>.delayed(const Duration(milliseconds: 200));
   });
+  await _finishSave(tester);
+}
+
+/// Onay animasyonu sahte zamanda biter; ardından formu kapatan devam kodu
+/// gerçek zamanda çalışır. İkisi sırayla ilerletilir.
+Future<void> _finishSave(WidgetTester tester) async {
+  for (var i = 0; i < 3; i++) {
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+  }
   await tester.pumpAndSettle();
 }
 
@@ -371,5 +383,24 @@ void main() {
     await _tapAndWait(tester, find.text('Kaydet'));
 
     expect((await _single(tester, env)).website, isNull);
+  });
+
+  testWidgets('kaydedince onay işareti görünür, sonra form kapanır',
+      (tester) async {
+    await pumpForm(tester);
+    await tester.enterText(_field('Ad'), 'Netflix');
+    await tester.enterText(_field('Tutar'), '229,99');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Ekle'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('success-check')), findsOneWidget);
+    expect(find.text('Ana sayfa'), findsNothing);
+
+    await _finishSave(tester);
+    expect(find.byKey(const Key('success-check')), findsNothing);
+    expect(find.text('Ana sayfa'), findsOneWidget);
   });
 }

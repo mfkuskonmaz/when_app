@@ -1,12 +1,14 @@
+import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../app/app_colors.dart';
 import '../data/providers.dart';
 import '../domain/home_summary.dart';
 import '../domain/payment_schedule.dart';
 import '../domain/subscription_filter.dart';
 import '../../../core/widgets/staggered_entrance.dart';
+import 'subscription_form_page.dart';
 import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
 
@@ -178,11 +180,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/form'),
-        icon: const Icon(Icons.add),
-        label: const Text('Abonelik ekle'),
-      ),
+      floatingActionButton: const _AddButton(),
     );
   }
 }
@@ -232,3 +230,52 @@ class _NoResults extends StatelessWidget {
   }
 }
 // Arama hiçbir aboneliğe uymazsa ekran boş kalmasın, kullanıcı ne olduğunu anlasın diye küçük bir mesaj gösteriyoruz.
+
+/// "+" düğmesi; dokununca genişleyerek yeni abonelik formuna dönüşür.
+class _AddButton extends StatelessWidget {
+  const _AddButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final instant = MediaQuery.disableAnimationsOf(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(17),
+    );
+    return OpenContainer(
+      transitionDuration:
+          instant ? Duration.zero : const Duration(milliseconds: 400),
+      closedShape: shape,
+      closedElevation: 6,
+      closedColor: Colors.transparent,
+      openColor: Theme.of(context).scaffoldBackgroundColor,
+      openBuilder: (context, _) => const SubscriptionFormPage(),
+      closedBuilder: (context, open) => DecoratedBox(
+        key: const Key('add-fab'),
+        decoration: BoxDecoration(
+          gradient: context.appColors.primaryGradient,
+          borderRadius: BorderRadius.circular(17),
+        ),
+        child: InkWell(
+          onTap: open,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add, color: Colors.white),
+                SizedBox(width: 8),
+                Text(
+                  'Abonelik ekle',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -12,10 +12,14 @@ class SubscriptionAvatar extends StatelessWidget {
     super.key,
     required this.subscription,
     this.size = 44,
+    this.heroTag,
   });
 
   final Subscription subscription;
   final double size;
+
+  /// Verilirse görsel, listeden forma geçişte Hero ile uçar.
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +29,7 @@ class SubscriptionAvatar extends StatelessWidget {
       source is InitialAvatar ? source : initialAvatarFor(subscription.name),
     );
 
-    return SizedBox(
+    final avatar = SizedBox(
       width: size,
       height: size,
       child: ClipRRect(
@@ -55,6 +59,7 @@ class SubscriptionAvatar extends StatelessWidget {
         },
       ),
     );
+    return heroTag == null ? avatar : Hero(tag: heroTag!, child: avatar);
   }
 
   Widget _initialBox(InitialAvatar source) {

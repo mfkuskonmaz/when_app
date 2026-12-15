@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/success_check.dart';
 import '../../logos/data/icon_storage.dart';
 import '../../logos/data/image_picker_provider.dart';
 import '../../logos/data/logo_providers.dart';
@@ -267,7 +267,10 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     await _saveIcon(repository, storage, subscription.copyWith(id: id));
 
     if (!mounted) return;
-    context.pop();
+    await showSuccessCheck(context);
+    if (!mounted) return;
+    // Form hem rota (düzenleme) hem OpenContainer (yeni) olarak açılır.
+    Navigator.of(context).pop();
   }
 
   /// Görsel değişikliklerini [SubscriptionRepository.setIcon] ile yazar ve
@@ -328,7 +331,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(26),
                   onTap: _chooseIcon,
-                  child: SubscriptionAvatar(subscription: _preview, size: 88),
+                  child: SubscriptionAvatar(
+                    subscription: _preview,
+                    size: 88,
+                    heroTag: _isEdit ? 'avatar-${widget.subscription!.id}' : null,
+                  ),
                 ),
               ),
             ),

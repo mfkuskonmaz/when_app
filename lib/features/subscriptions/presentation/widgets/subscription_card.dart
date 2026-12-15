@@ -14,7 +14,7 @@ import '../../domain/trial.dart';
 
 /// Ana sayfadaki abonelik kartı. Sola kaydırınca silme onayı açılır.
 /// [nextDate] verilmezse abonelik duraklatılmış sayılır.
-class SubscriptionCard extends ConsumerWidget {
+class SubscriptionCard extends ConsumerStatefulWidget {
   const SubscriptionCard({
     super.key,
     required this.subscription,
@@ -28,10 +28,22 @@ class SubscriptionCard extends ConsumerWidget {
   final int? daysLeft;
   final Widget? leading;
 
+  @override
+  ConsumerState<SubscriptionCard> createState() => _SubscriptionCardState();
+}
+
+class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
+  /// Kaydırma ilerlemesi (0-1); çöp ikonu buna göre büyür.
+  double _dragProgress = 0;
+
+  Subscription get subscription => widget.subscription;
+  DateTime? get nextDate => widget.nextDate;
+  int? get daysLeft => widget.daysLeft;
+  Widget? get leading => widget.leading;
   bool get _paused => nextDate == null;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final s = subscription;
     final theme = Theme.of(context);
     final colors = context.appColors;
@@ -44,16 +56,25 @@ class SubscriptionCard extends ConsumerWidget {
         direction: DismissDirection.endToStart,
         background: Container(
           decoration: BoxDecoration(
-            color: theme.colorScheme.errorContainer,
+            color: colors.urgencyBg(Urgency.near),
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 24),
-          child: Icon(
-            Icons.delete_outline,
-            color: theme.colorScheme.onErrorContainer,
+          child: Transform.scale(
+            key: const Key('delete-icon-scale'),
+            scale: (0.6 + 0.65 * _dragProgress).clamp(0.6, 1.25),
+            child: Icon(
+              Icons.delete_outline,
+              color: colors.urgencyFg(Urgency.near),
+            ),
           ),
         ),
+        onUpdate: (details) {
+          if (details.progress != _dragProgress) {
+            setState(() => _dragProgress = details.progress);
+          }
+        },
         confirmDismiss: (direction) => _confirmDelete(context, s.name),
         onDismissed: (direction) async {
           final storage = ref.read(iconStorageProvider);
@@ -81,7 +102,11 @@ class SubscriptionCard extends ConsumerWidget {
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        leading ?? SubscriptionAvatar(subscription: s),
+                        leading ??
+                            SubscriptionAvatar(
+                              subscription: s,
+                              heroTag: 'avatar-${s.id}',
+                            ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
