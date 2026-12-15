@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/animated_money.dart';
 import '../../domain/home_summary.dart';
 
 /// Gradyan arka planlı aylık toplam kartı. Her para birimi ayrı satırdadır.
@@ -60,8 +61,9 @@ class _AmountLine extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Text(
-        formatMoney(amount, currency),
+      child: AnimatedMoney(
+        value: amount,
+        currency: currency,
         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w800,

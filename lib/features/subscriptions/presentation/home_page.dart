@@ -6,6 +6,7 @@ import '../data/providers.dart';
 import '../domain/home_summary.dart';
 import '../domain/payment_schedule.dart';
 import '../domain/subscription_filter.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
 
@@ -20,6 +21,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   final _searchController = TextEditingController();
   String _query = '';
   String? _category;
+  bool _entrancePlayed = false;
 
   @override
   void dispose() {
@@ -75,6 +77,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             ..sort((a, b) => a.next.compareTo(b.next));
 
           final summary = buildHomeSummary(list, now);
+
+          // Sıralı belirme yalnızca ilk veri gelişinde oynar; arama/filtre
+          // sırasında yeniden oynamaz.
+          final playEntrance = !_entrancePlayed;
+          _entrancePlayed = true;
 
           return Column(
             children: [
@@ -137,11 +144,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                     : ListView(
                   padding: const EdgeInsets.only(bottom: 88),
                   children: [
-                    for (final item in items)
-                      SubscriptionCard(
-                        subscription: item.sub,
-                        nextDate: item.next,
-                        daysLeft: item.next.difference(today).inDays,
+                    for (var i = 0; i < items.length; i++)
+                      StaggeredEntrance(
+                        index: i,
+                        play: playEntrance,
+                        child: SubscriptionCard(
+                          subscription: items[i].sub,
+                          nextDate: items[i].next,
+                          daysLeft: items[i].next.difference(today).inDays,
+                        ),
                       ),
                     if (filteredPaused.isNotEmpty) ...[
                       Padding(
@@ -151,8 +162,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
-                      for (final s in filteredPaused)
-                        SubscriptionCard(subscription: s),
+                      for (var i = 0; i < filteredPaused.length; i++)
+                        StaggeredEntrance(
+                          index: items.length + i,
+                          play: playEntrance,
+                          child: SubscriptionCard(
+                            subscription: filteredPaused[i],
+                          ),
+                        ),
                     ],
                   ],
                 ),

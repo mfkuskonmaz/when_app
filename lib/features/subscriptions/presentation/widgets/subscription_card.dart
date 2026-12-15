@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/days_chip.dart';
+import '../../../../core/widgets/pressable_scale.dart';
 import '../../../logos/data/logo_providers.dart';
 import '../../../logos/presentation/subscription_avatar.dart';
 import '../../data/providers.dart';
@@ -59,68 +60,75 @@ class SubscriptionCard extends ConsumerWidget {
           await ref.read(subscriptionRepositoryProvider).delete(s.id!);
           await storage.delete(s.iconPath).catchError((_) {});
         },
-        child: Opacity(
-          opacity: _paused ? 0.55 : 1,
-          child: Material(
-            color: colors.surfaceCard,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => context.push('/form', extra: s),
-              child: Ink(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: colors.cardShadow,
-                ),
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    leading ?? SubscriptionAvatar(subscription: s),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          Text(
-                            _paused
-                                ? 'Duraklatıldı · ${s.period.label}'
-                                : '${formatDate(nextDate!)} · ${s.period.label}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          if (trial != null && !_paused)
-                            Text(
-                              trialLabel(trial),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.tertiary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+        child: PressableScale(
+          child: Opacity(
+            opacity: _paused ? 0.55 : 1,
+            // Gölge dıştaki DecoratedBox'ta olmalı; Material içindeki Ink
+            // gölgeyi kartın içine çizerdi.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surfaceCard,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: colors.cardShadow,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(18),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.push('/form', extra: s),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
                       children: [
-                        Text(
-                          formatMoney(s.amount, s.currency),
-                          style: theme.textTheme.titleMedium,
+                        leading ?? SubscriptionAvatar(subscription: s),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              Text(
+                                _paused
+                                    ? 'Duraklatıldı · ${s.period.label}'
+                                    : '${formatDate(nextDate!)} · ${s.period.label}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              if (trial != null && !_paused)
+                                Text(
+                                  trialLabel(trial),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.tertiary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                        if (daysLeft != null) ...[
-                          const SizedBox(height: 4),
-                          DaysChip(daysLeft: daysLeft!),
-                        ],
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              formatMoney(s.amount, s.currency),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            if (daysLeft != null) ...[
+                              const SizedBox(height: 4),
+                              DaysChip(daysLeft: daysLeft!),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

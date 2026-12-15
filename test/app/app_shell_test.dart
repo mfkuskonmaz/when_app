@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:when_app/app/app_nav_bar.dart';
+
 import '../helpers/pump_app.dart';
 
 void main() {
@@ -9,7 +11,7 @@ void main() {
     for (final l in ['Ana sayfa', 'Takvim', 'Özet', 'Ayarlar']) {
       expect(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(AppNavBar),
           matching: find.text(l),
         ),
         findsOneWidget,

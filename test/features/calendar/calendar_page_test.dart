@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:when_app/app/app_nav_bar.dart';
 import 'package:when_app/core/utils/formatters.dart';
 
 import '../../helpers/pump_app.dart';
@@ -13,7 +13,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(AppNavBar),
         matching: find.text('Takvim'),
       ),
     );

@@ -1,0 +1,154 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Seçili öğenin arkasındaki hapın yaylanarak kaydığı alt menü.
+class AppNavBar extends StatelessWidget {
+  const AppNavBar({super.key, required this.currentIndex, required this.onTap});
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  static const _items = [
+    (icon: Icons.home_rounded, label: 'Ana sayfa'),
+    (icon: Icons.calendar_month_rounded, label: 'Takvim'),
+    (icon: Icons.pie_chart_rounded, label: 'Özet'),
+    (icon: Icons.settings_rounded, label: 'Ayarlar'),
+  ];
+
+  static const _pillSize = Size(64, 32);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final navTheme = NavigationBarTheme.of(context);
+    final instant = MediaQuery.of(context).disableAnimations;
+    final lastIndex = _items.length - 1;
+
+    return Material(
+      color: navTheme.backgroundColor ?? scheme.surface,
+      elevation: 3,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+          child: SizedBox(
+            height: 56,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = constraints.maxWidth / _items.length;
+                return Stack(
+                  children: [
+                    AnimatedAlign(
+                      alignment: Alignment(
+                        -1 + 2 * currentIndex / lastIndex,
+                        -1,
+                      ),
+                      duration: instant
+                          ? Duration.zero
+                          : const Duration(milliseconds: 350),
+                      curve: Curves.easeOutBack,
+                      child: SizedBox(
+                        width: itemWidth,
+                        height: _pillSize.height,
+                        child: Center(
+                          child: Container(
+                            width: _pillSize.width,
+                            height: _pillSize.height,
+                            decoration: BoxDecoration(
+                              color: navTheme.indicatorColor ??
+                                  scheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < _items.length; i++)
+                          Expanded(
+                            child: _NavItem(
+                              icon: _items[i].icon,
+                              label: _items[i].label,
+                              selected: i == currentIndex,
+                              instant: instant,
+                              pillHeight: _pillSize.height,
+                              onTap: () => onTap(i),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.instant,
+    required this.pillHeight,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool instant;
+  final double pillHeight;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final duration = instant ? Duration.zero : const Duration(milliseconds: 250);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Column(
+            children: [
+              SizedBox(
+                height: pillHeight,
+                child: Center(
+                  child: AnimatedScale(
+                    scale: selected ? 1.15 : 1,
+                    duration: duration,
+                    curve: Curves.easeOut,
+                    child: Icon(
+                      icon,
+                      size: 24,
+                      color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: duration,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                ),
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
