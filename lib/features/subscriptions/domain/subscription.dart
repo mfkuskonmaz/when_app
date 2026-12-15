@@ -1,4 +1,5 @@
 import 'billing_period.dart';
+import 'icon_source.dart';
 
 class Subscription {
   const Subscription({
@@ -11,6 +12,9 @@ class Subscription {
     this.category = 'Diğer',
     this.isActive = true,
     this.trialEndDate,
+    this.iconPath,
+    this.iconSource,
+    this.website,
   });
 
   final int? id;
@@ -25,6 +29,13 @@ class Subscription {
   /// Ücretsiz deneme süresinin bittiği gün. Deneme yoksa null.
   final DateTime? trialEndDate;
 
+  /// Yerel görsel dosyasının yolu (galeri veya indirilen logo).
+  final String? iconPath;
+  final IconSource? iconSource;
+
+  /// Logo aramak için kullanılan site adresi.
+  final String? website;
+
   Subscription copyWith({
     int? id,
     String? name,
@@ -36,6 +47,10 @@ class Subscription {
     bool? isActive,
     DateTime? trialEndDate,
     bool clearTrialEndDate = false,
+    String? iconPath,
+    IconSource? iconSource,
+    String? website,
+    bool clearIcon = false,
   }) {
     return Subscription(
       id: id ?? this.id,
@@ -48,11 +63,15 @@ class Subscription {
       isActive: isActive ?? this.isActive,
       trialEndDate:
       clearTrialEndDate ? null : (trialEndDate ?? this.trialEndDate),
+      iconPath: clearIcon ? null : (iconPath ?? this.iconPath),
+      iconSource: clearIcon ? null : (iconSource ?? this.iconSource),
+      website: website ?? this.website,
     );
   }
 
   factory Subscription.fromMap(Map<String, Object?> map) {
     final trial = map['trialEndDate'] as String?;
+    final source = map['iconSource'] as String?;
     return Subscription(
       id: map['id'] as int?,
       name: map['name'] as String,
@@ -63,6 +82,9 @@ class Subscription {
       category: map['category'] as String,
       isActive: (map['isActive'] as int) == 1,
       trialEndDate: trial == null ? null : DateTime.parse(trial),
+      iconPath: map['iconPath'] as String?,
+      iconSource: source == null ? null : IconSource.values.byName(source),
+      website: map['website'] as String?,
     );
   }
 
@@ -77,6 +99,9 @@ class Subscription {
       'category': category,
       'isActive': isActive ? 1 : 0,
       'trialEndDate': trialEndDate?.toIso8601String(),
+      'iconPath': iconPath,
+      'iconSource': iconSource?.name,
+      'website': website,
     };
   }
 }

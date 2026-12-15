@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:when_app/core/database/app_database.dart';
 import 'package:when_app/features/subscriptions/data/subscription_repository.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
+import 'package:when_app/features/subscriptions/domain/icon_source.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 /* Unit test for SubscriptionRepository BURADA UNIT TEST MANTIGI KURULDU RAM UZERINDE TEST EDERECEK COP BIRAKMIYOIR */
@@ -52,5 +53,30 @@ void main() {
     final list = await repo.watchAll().first;
 
     expect(list, isEmpty);
+  });
+
+  test('ikon ve website kaydedilir, setIcon günceller, clearIcon temizler',
+      () async {
+    final id = await repo.add(sample().copyWith(
+      iconPath: '/a.png',
+      iconSource: IconSource.gallery,
+      website: 'netflix.com',
+    ));
+    var s = (await repo.watchAll().first).single;
+    expect(s.iconPath, '/a.png');
+    expect(s.iconSource, IconSource.gallery);
+    expect(s.website, 'netflix.com');
+
+    await repo.setIcon(id, path: '/x.png', source: IconSource.downloaded);
+    s = (await repo.watchAll().first).single;
+    expect(s.iconPath, '/x.png');
+    expect(s.iconSource, IconSource.downloaded);
+    expect(s.website, 'netflix.com');
+
+    await repo.update(s.copyWith(clearIcon: true));
+    s = (await repo.watchAll().first).single;
+    expect(s.iconPath, isNull);
+    expect(s.iconSource, isNull);
+    expect(s.website, 'netflix.com');
   });
 }

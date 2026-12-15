@@ -114,6 +114,37 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _iconPathMeta = const VerificationMeta(
+    'iconPath',
+  );
+  @override
+  late final GeneratedColumn<String> iconPath = GeneratedColumn<String>(
+    'icon_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<IconSource?, String> iconSource =
+      GeneratedColumn<String>(
+        'icon_source',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<IconSource?>($SubscriptionsTable.$convertericonSourcen);
+  static const VerificationMeta _websiteMeta = const VerificationMeta(
+    'website',
+  );
+  @override
+  late final GeneratedColumn<String> website = GeneratedColumn<String>(
+    'website',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -125,6 +156,9 @@ class $SubscriptionsTable extends Subscriptions
     category,
     isActive,
     trialEndDate,
+    iconPath,
+    iconSource,
+    website,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -192,6 +226,18 @@ class $SubscriptionsTable extends Subscriptions
         ),
       );
     }
+    if (data.containsKey('icon_path')) {
+      context.handle(
+        _iconPathMeta,
+        iconPath.isAcceptableOrUnknown(data['icon_path']!, _iconPathMeta),
+      );
+    }
+    if (data.containsKey('website')) {
+      context.handle(
+        _websiteMeta,
+        website.isAcceptableOrUnknown(data['website']!, _websiteMeta),
+      );
+    }
     return context;
   }
 
@@ -239,6 +285,20 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.dateTime,
         data['${effectivePrefix}trial_end_date'],
       ),
+      iconPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_path'],
+      ),
+      iconSource: $SubscriptionsTable.$convertericonSourcen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}icon_source'],
+        ),
+      ),
+      website: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}website'],
+      ),
     );
   }
 
@@ -249,6 +309,10 @@ class $SubscriptionsTable extends Subscriptions
 
   static JsonTypeConverter2<BillingPeriod, String, String> $converterperiod =
       const EnumNameConverter<BillingPeriod>(BillingPeriod.values);
+  static JsonTypeConverter2<IconSource, String, String> $convertericonSource =
+      const EnumNameConverter<IconSource>(IconSource.values);
+  static JsonTypeConverter2<IconSource?, String?, String?>
+  $convertericonSourcen = JsonTypeConverter2.asNullable($convertericonSource);
 }
 
 class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
@@ -261,6 +325,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final String category;
   final bool isActive;
   final DateTime? trialEndDate;
+  final String? iconPath;
+  final IconSource? iconSource;
+  final String? website;
   const SubscriptionRow({
     required this.id,
     required this.name,
@@ -271,6 +338,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     required this.category,
     required this.isActive,
     this.trialEndDate,
+    this.iconPath,
+    this.iconSource,
+    this.website,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -290,6 +360,17 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     if (!nullToAbsent || trialEndDate != null) {
       map['trial_end_date'] = Variable<DateTime>(trialEndDate);
     }
+    if (!nullToAbsent || iconPath != null) {
+      map['icon_path'] = Variable<String>(iconPath);
+    }
+    if (!nullToAbsent || iconSource != null) {
+      map['icon_source'] = Variable<String>(
+        $SubscriptionsTable.$convertericonSourcen.toSql(iconSource),
+      );
+    }
+    if (!nullToAbsent || website != null) {
+      map['website'] = Variable<String>(website);
+    }
     return map;
   }
 
@@ -306,6 +387,15 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       trialEndDate: trialEndDate == null && nullToAbsent
           ? const Value.absent()
           : Value(trialEndDate),
+      iconPath: iconPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconPath),
+      iconSource: iconSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconSource),
+      website: website == null && nullToAbsent
+          ? const Value.absent()
+          : Value(website),
     );
   }
 
@@ -326,6 +416,11 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       category: serializer.fromJson<String>(json['category']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       trialEndDate: serializer.fromJson<DateTime?>(json['trialEndDate']),
+      iconPath: serializer.fromJson<String?>(json['iconPath']),
+      iconSource: $SubscriptionsTable.$convertericonSourcen.fromJson(
+        serializer.fromJson<String?>(json['iconSource']),
+      ),
+      website: serializer.fromJson<String?>(json['website']),
     );
   }
   @override
@@ -343,6 +438,11 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'category': serializer.toJson<String>(category),
       'isActive': serializer.toJson<bool>(isActive),
       'trialEndDate': serializer.toJson<DateTime?>(trialEndDate),
+      'iconPath': serializer.toJson<String?>(iconPath),
+      'iconSource': serializer.toJson<String?>(
+        $SubscriptionsTable.$convertericonSourcen.toJson(iconSource),
+      ),
+      'website': serializer.toJson<String?>(website),
     };
   }
 
@@ -356,6 +456,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     String? category,
     bool? isActive,
     Value<DateTime?> trialEndDate = const Value.absent(),
+    Value<String?> iconPath = const Value.absent(),
+    Value<IconSource?> iconSource = const Value.absent(),
+    Value<String?> website = const Value.absent(),
   }) => SubscriptionRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -366,6 +469,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     category: category ?? this.category,
     isActive: isActive ?? this.isActive,
     trialEndDate: trialEndDate.present ? trialEndDate.value : this.trialEndDate,
+    iconPath: iconPath.present ? iconPath.value : this.iconPath,
+    iconSource: iconSource.present ? iconSource.value : this.iconSource,
+    website: website.present ? website.value : this.website,
   );
   SubscriptionRow copyWithCompanion(SubscriptionsCompanion data) {
     return SubscriptionRow(
@@ -380,6 +486,11 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       trialEndDate: data.trialEndDate.present
           ? data.trialEndDate.value
           : this.trialEndDate,
+      iconPath: data.iconPath.present ? data.iconPath.value : this.iconPath,
+      iconSource: data.iconSource.present
+          ? data.iconSource.value
+          : this.iconSource,
+      website: data.website.present ? data.website.value : this.website,
     );
   }
 
@@ -394,7 +505,10 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
           ..write('isActive: $isActive, ')
-          ..write('trialEndDate: $trialEndDate')
+          ..write('trialEndDate: $trialEndDate, ')
+          ..write('iconPath: $iconPath, ')
+          ..write('iconSource: $iconSource, ')
+          ..write('website: $website')
           ..write(')'))
         .toString();
   }
@@ -410,6 +524,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     category,
     isActive,
     trialEndDate,
+    iconPath,
+    iconSource,
+    website,
   );
   @override
   bool operator ==(Object other) =>
@@ -423,7 +540,10 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.startDate == this.startDate &&
           other.category == this.category &&
           other.isActive == this.isActive &&
-          other.trialEndDate == this.trialEndDate);
+          other.trialEndDate == this.trialEndDate &&
+          other.iconPath == this.iconPath &&
+          other.iconSource == this.iconSource &&
+          other.website == this.website);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
@@ -436,6 +556,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<String> category;
   final Value<bool> isActive;
   final Value<DateTime?> trialEndDate;
+  final Value<String?> iconPath;
+  final Value<IconSource?> iconSource;
+  final Value<String?> website;
   const SubscriptionsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -446,6 +569,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.category = const Value.absent(),
     this.isActive = const Value.absent(),
     this.trialEndDate = const Value.absent(),
+    this.iconPath = const Value.absent(),
+    this.iconSource = const Value.absent(),
+    this.website = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
     this.id = const Value.absent(),
@@ -457,6 +583,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.category = const Value.absent(),
     this.isActive = const Value.absent(),
     this.trialEndDate = const Value.absent(),
+    this.iconPath = const Value.absent(),
+    this.iconSource = const Value.absent(),
+    this.website = const Value.absent(),
   }) : name = Value(name),
        amount = Value(amount),
        period = Value(period),
@@ -471,6 +600,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<String>? category,
     Expression<bool>? isActive,
     Expression<DateTime>? trialEndDate,
+    Expression<String>? iconPath,
+    Expression<String>? iconSource,
+    Expression<String>? website,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -482,6 +614,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (category != null) 'category': category,
       if (isActive != null) 'is_active': isActive,
       if (trialEndDate != null) 'trial_end_date': trialEndDate,
+      if (iconPath != null) 'icon_path': iconPath,
+      if (iconSource != null) 'icon_source': iconSource,
+      if (website != null) 'website': website,
     });
   }
 
@@ -495,6 +630,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<String>? category,
     Value<bool>? isActive,
     Value<DateTime?>? trialEndDate,
+    Value<String?>? iconPath,
+    Value<IconSource?>? iconSource,
+    Value<String?>? website,
   }) {
     return SubscriptionsCompanion(
       id: id ?? this.id,
@@ -506,6 +644,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       category: category ?? this.category,
       isActive: isActive ?? this.isActive,
       trialEndDate: trialEndDate ?? this.trialEndDate,
+      iconPath: iconPath ?? this.iconPath,
+      iconSource: iconSource ?? this.iconSource,
+      website: website ?? this.website,
     );
   }
 
@@ -541,6 +682,17 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     if (trialEndDate.present) {
       map['trial_end_date'] = Variable<DateTime>(trialEndDate.value);
     }
+    if (iconPath.present) {
+      map['icon_path'] = Variable<String>(iconPath.value);
+    }
+    if (iconSource.present) {
+      map['icon_source'] = Variable<String>(
+        $SubscriptionsTable.$convertericonSourcen.toSql(iconSource.value),
+      );
+    }
+    if (website.present) {
+      map['website'] = Variable<String>(website.value);
+    }
     return map;
   }
 
@@ -555,7 +707,10 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('startDate: $startDate, ')
           ..write('category: $category, ')
           ..write('isActive: $isActive, ')
-          ..write('trialEndDate: $trialEndDate')
+          ..write('trialEndDate: $trialEndDate, ')
+          ..write('iconPath: $iconPath, ')
+          ..write('iconSource: $iconSource, ')
+          ..write('website: $website')
           ..write(')'))
         .toString();
   }
@@ -583,6 +738,9 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<String> category,
       Value<bool> isActive,
       Value<DateTime?> trialEndDate,
+      Value<String?> iconPath,
+      Value<IconSource?> iconSource,
+      Value<String?> website,
     });
 typedef $$SubscriptionsTableUpdateCompanionBuilder =
     SubscriptionsCompanion Function({
@@ -595,6 +753,9 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<String> category,
       Value<bool> isActive,
       Value<DateTime?> trialEndDate,
+      Value<String?> iconPath,
+      Value<IconSource?> iconSource,
+      Value<String?> website,
     });
 
 class $$SubscriptionsTableFilterComposer
@@ -649,6 +810,22 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<DateTime> get trialEndDate => $composableBuilder(
     column: $table.trialEndDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconPath => $composableBuilder(
+    column: $table.iconPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<IconSource?, IconSource, String>
+  get iconSource => $composableBuilder(
+    column: $table.iconSource,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get website => $composableBuilder(
+    column: $table.website,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -706,6 +883,21 @@ class $$SubscriptionsTableOrderingComposer
     column: $table.trialEndDate,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get iconPath => $composableBuilder(
+    column: $table.iconPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconSource => $composableBuilder(
+    column: $table.iconSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get website => $composableBuilder(
+    column: $table.website,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SubscriptionsTableAnnotationComposer
@@ -745,6 +937,18 @@ class $$SubscriptionsTableAnnotationComposer
     column: $table.trialEndDate,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get iconPath =>
+      $composableBuilder(column: $table.iconPath, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<IconSource?, String> get iconSource =>
+      $composableBuilder(
+        column: $table.iconSource,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get website =>
+      $composableBuilder(column: $table.website, builder: (column) => column);
 }
 
 class $$SubscriptionsTableTableManager
@@ -787,6 +991,9 @@ class $$SubscriptionsTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime?> trialEndDate = const Value.absent(),
+                Value<String?> iconPath = const Value.absent(),
+                Value<IconSource?> iconSource = const Value.absent(),
+                Value<String?> website = const Value.absent(),
               }) => SubscriptionsCompanion(
                 id: id,
                 name: name,
@@ -797,6 +1004,9 @@ class $$SubscriptionsTableTableManager
                 category: category,
                 isActive: isActive,
                 trialEndDate: trialEndDate,
+                iconPath: iconPath,
+                iconSource: iconSource,
+                website: website,
               ),
           createCompanionCallback:
               ({
@@ -809,6 +1019,9 @@ class $$SubscriptionsTableTableManager
                 Value<String> category = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime?> trialEndDate = const Value.absent(),
+                Value<String?> iconPath = const Value.absent(),
+                Value<IconSource?> iconSource = const Value.absent(),
+                Value<String?> website = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 id: id,
                 name: name,
@@ -819,6 +1032,9 @@ class $$SubscriptionsTableTableManager
                 category: category,
                 isActive: isActive,
                 trialEndDate: trialEndDate,
+                iconPath: iconPath,
+                iconSource: iconSource,
+                website: website,
               ),
           withReferenceMapper: (p0) => p0
               .map(

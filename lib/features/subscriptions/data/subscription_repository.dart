@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';      /* SubscriptionRow: Drift’in ürettiğ
                                          Repository ikisi arasında dönüşüm yapar, böylece veritabanını değiştirsen UI etkilenmez */
 
 import '../../../core/database/app_database.dart';
+import '../domain/icon_source.dart';
 import '../domain/subscription.dart';
 
 class SubscriptionRepository {
@@ -25,6 +26,17 @@ class SubscriptionRepository {
         .write(_toCompanion(s));
   }
 
+  /// Yalnızca görsel sütunlarını yazar; arka plan servisi kullanır.
+  Future<void> setIcon(
+    int id, {
+    required String? path,
+    required IconSource? source,
+  }) {
+    return (_db.update(_db.subscriptions)..where((t) => t.id.equals(id))).write(
+      SubscriptionsCompanion(iconPath: Value(path), iconSource: Value(source)),
+    );
+  }
+
   Future<void> delete(int id) {
     return (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
   }
@@ -40,6 +52,9 @@ class SubscriptionRepository {
       category: r.category,
       isActive: r.isActive,
       trialEndDate: r.trialEndDate,
+      iconPath: r.iconPath,
+      iconSource: r.iconSource,
+      website: r.website,
     );
   }
 
@@ -53,6 +68,9 @@ class SubscriptionRepository {
       category: Value(s.category),
       isActive: Value(s.isActive),
       trialEndDate: Value(s.trialEndDate),
+      iconPath: Value(s.iconPath),
+      iconSource: Value(s.iconSource),
+      website: Value(s.website),
     );
   }
 }
