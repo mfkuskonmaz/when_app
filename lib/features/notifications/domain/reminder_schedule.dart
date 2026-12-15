@@ -20,15 +20,20 @@ List<PaymentReminder> upcomingReminders({
   int daysBefore = 1,
   int hour = 9,
   int count = 6,
+  DateTime? trialEnd,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final result = <PaymentReminder>[];
+  final trialDay =
+      trialEnd == null ? null : DateTime(trialEnd.year, trialEnd.month, trialEnd.day);
 
   var n = 0;
   while (result.length < count && n < 10000) {
     final payment = occurrenceAt(startDate, period, n);
     n++ ;
     if (payment.isBefore(today)) continue;
+    // Deneme süresindeki ödemeler gerçekleşmez, hatırlatma da gönderilmez.
+    if (trialDay != null && payment.isBefore(trialDay)) continue;
 
     final remindAt = DateTime(
       payment.year,

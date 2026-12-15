@@ -1,5 +1,6 @@
 import '../../subscriptions/domain/billing_period.dart';
 import '../../subscriptions/domain/subscription.dart';
+import '../../subscriptions/domain/trial.dart';
 
 const _weeksPerYear = 52;
 
@@ -44,9 +45,19 @@ class SpendingSummary {
 }
 
 /// Sadece aktif ve seçili para birimindeki abonelikleri özetler.
-SpendingSummary summarize(List<Subscription> all, String currency) {
-  final items =
-  all.where((s) => s.isActive && s.currency == currency).toList();
+/// Denemesi süren abonelikler henüz ödeme yapmadığı için toplama girmez.
+SpendingSummary summarize(
+  List<Subscription> all,
+  String currency, {
+  DateTime? now,
+}) {
+  final today = now ?? DateTime.now();
+  final items = all
+      .where((s) =>
+          s.isActive &&
+          s.currency == currency &&
+          trialDaysLeft(s, today) == null)
+      .toList();
 
   var monthly = 0.0;
   var yearly = 0.0;

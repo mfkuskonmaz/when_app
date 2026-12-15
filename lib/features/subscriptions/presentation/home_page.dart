@@ -94,7 +94,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
           final items = filteredActive
               .map(
-                (s) => (sub: s, next: nextPaymentDate(s.startDate, s.period)),
+                (s) => (sub: s, next: nextPaymentDate(
+                    s.startDate,
+                    s.period,
+                    trialEnd: s.trialEndDate,
+                  ),
+                ),
           )
               .toList()
             ..sort((a, b) => a.next.compareTo(b.next));
@@ -108,7 +113,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 _MonthlyTotalCard(
                   totals: {
                     for (final c in currencies)
-                      c: summarize(list, c).monthlyTotal,
+                      c: summarize(list, c, now: now).monthlyTotal,
                   },
                 ),
               Padding(

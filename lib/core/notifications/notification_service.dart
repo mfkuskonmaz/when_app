@@ -72,6 +72,7 @@ class NotificationService {
           now: current,
           daysBefore: daysBefore,
           count: _perSubscription,
+          trialEnd: s.trialEndDate,
         );
         for (var i = 0; i < reminders.length; i++) {
           entries.add((

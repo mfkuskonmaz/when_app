@@ -36,8 +36,13 @@ DateTime nextPaymentDate(
     DateTime startDate,
     BillingPeriod period, {
       DateTime? from,
+      DateTime? trialEnd,
     }) {
-  final today = _dateOnly(from ?? DateTime.now());
+  var today = _dateOnly(from ?? DateTime.now());
+  // Deneme bitmeden ödeme alınmaz: arama denemenin bittiği günden başlar.
+  if (trialEnd != null && _dateOnly(trialEnd).isAfter(today)) {
+    today = _dateOnly(trialEnd);
+  }
   var n = 0;
   var date = occurrenceAt(startDate, period, n);
   while (date.isBefore(today)) {
@@ -49,11 +54,16 @@ DateTime nextPaymentDate(
 
 /// [day] günü, aboneliğin bir ödeme günü mü?
 
-bool occursOn(DateTime startDate, BillingPeriod period, DateTime day)
-{
+bool occursOn(
+  DateTime startDate,
+  BillingPeriod period,
+  DateTime day, {
+  DateTime? trialEnd,
+}) {
   final start = _dateOnly(startDate);
   final d  = _dateOnly(day);
   if (d.isBefore(start)) return false;
+  if (trialEnd != null && d.isBefore(_dateOnly(trialEnd))) return false;
 
   switch (period) {
     case BillingPeriod.weekly:

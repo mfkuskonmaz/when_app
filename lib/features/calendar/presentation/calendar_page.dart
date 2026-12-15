@@ -21,7 +21,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   List<Subscription> _paymentsOn(List<Subscription> all, DateTime day) {
     return all
-        .where((s) => s.isActive && occursOn(s.startDate, s.period, day))
+        .where((s) => s.isActive && occursOn(
+          s.startDate,
+          s.period,
+          day,
+          trialEnd: s.trialEndDate,
+        ))
         .toList();
   }
 
