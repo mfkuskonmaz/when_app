@@ -31,6 +31,14 @@ final logoSyncProvider = Provider<void>((ref) {
   final service = ref.watch(logoSyncServiceProvider);
 
   ref.listen(subscriptionsProvider, (previous, next) {
-    next.whenData(service.syncMissing);
+    next.whenData(
+      (list) => service.syncMissing(list, isAllowed: () {
+        try {
+          return ref.read(logoLookupProvider) == true;
+        } catch (_) {
+          return false; // ref atıldı
+        }
+      }),
+    );
   }, fireImmediately: true);
 });

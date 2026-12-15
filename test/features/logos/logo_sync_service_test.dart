@@ -120,4 +120,26 @@ void main() {
     expect(fetcher.domains, ['kendi2.com', 'kendi3.com']);
     expect(fetcher.maxConcurrent, 1);
   });
+
+  test('izin mid-sync kapanınca kalanlar indirilmez', () async {
+    final subs = await seed([sub('Kendi2'), sub('Kendi3'), sub('Kendi4')]);
+
+    await service.syncMissing(subs, isAllowed: () => fetcher.domains.isEmpty);
+
+    expect(fetcher.domains, ['kendi2.com']);
+  });
+
+  test('senkron sırasında eklenen abonelik aynı çağrı bitmeden indirilir',
+      () async {
+    final first = await seed([sub('Kendi2')]);
+
+    final running = service.syncMissing(first);
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    await repo.add(sub('Kendi3'));
+    await service.syncMissing(await repo.watchAll().first);
+    await running;
+
+    expect(fetcher.domains, ['kendi2.com', 'kendi3.com']);
+    expect(fetcher.maxConcurrent, 1);
+  });
 }

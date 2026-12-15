@@ -18,33 +18,53 @@ class LogoSyncService {
   final IconStorage storage;
   final SubscriptionRepository repo;
 
-  final Set<int> _failed = {};
+  // Bu oturumda denenen abonelikler (başarılı ya da başarısız); tekrar denenmez.
+  final Set<int> _attempted = {};
   bool _running = false;
+  List<Subscription>? _pending;
 
-  Future<void> syncMissing(List<Subscription> subs) async {
-    if (_running) return;
+  /// Çalışan bir senkron varken gelen çağrı yalnızca son listeyi bırakır;
+  /// mevcut tur bitince o liste için bir tur daha çalışır.
+  Future<void> syncMissing(
+    List<Subscription> subs, {
+    bool Function()? isAllowed,
+  }) async {
+    if (_running) {
+      _pending = subs;
+      return;
+    }
     _running = true;
     try {
-      for (final s in subs) {
-        final id = s.id;
-        if (id == null || s.iconPath != null || _failed.contains(id)) continue;
-        if (matchBrand(s.name) != null) continue;
-        final domain = s.website ?? guessDomain(s.name);
-        if (domain == null) continue;
-        try {
-          final bytes = await fetcher.fetch(domain);
-          if (bytes == null) {
-            _failed.add(id);
-            continue;
-          }
-          final path = await storage.saveBytes(id, bytes, ext: 'png');
-          await repo.setIcon(id, path: path, source: IconSource.downloaded);
-        } catch (_) {
-          _failed.add(id);
-        }
+      List<Subscription>? current = subs;
+      while (current != null) {
+        await _pass(current, isAllowed);
+        current = _pending;
+        _pending = null;
       }
     } finally {
       _running = false;
+      _pending = null;
+    }
+  }
+
+  Future<void> _pass(List<Subscription> subs, bool Function()? isAllowed) async {
+    for (final s in subs) {
+      final id = s.id;
+      if (id == null || s.iconPath != null || _attempted.contains(id)) continue;
+      if (matchBrand(s.name) != null) continue;
+      final domain = s.website ?? guessDomain(s.name);
+      if (domain == null) continue;
+      if (!(isAllowed?.call() ?? true)) return;
+      _attempted.add(id);
+      String? path;
+      try {
+        final bytes = await fetcher.fetch(domain);
+        if (bytes == null) continue;
+        path = await storage.saveBytes(id, bytes, ext: 'png');
+        await repo.setIcon(id, path: path, source: IconSource.downloaded);
+      } catch (_) {
+        await storage.delete(path).catchError((_) {});
+      }
     }
   }
 }
