@@ -18,8 +18,8 @@ class LogoSyncService {
   final IconStorage storage;
   final SubscriptionRepository repo;
 
-  // Bu oturumda denenen abonelikler (başarılı ya da başarısız); tekrar denenmez.
-  final Set<int> _attempted = {};
+  // Bu oturumda denenen "id|alanAdı" çiftleri; web sitesi değişirse yeniden denenir.
+  final Set<String> _attempted = {};
   bool _running = false;
   List<Subscription>? _pending;
 
@@ -50,12 +50,12 @@ class LogoSyncService {
   Future<void> _pass(List<Subscription> subs, bool Function()? isAllowed) async {
     for (final s in subs) {
       final id = s.id;
-      if (id == null || s.iconPath != null || _attempted.contains(id)) continue;
+      if (id == null || s.iconPath != null) continue;
       if (matchBrand(s.name) != null) continue;
       final domain = s.website ?? guessDomain(s.name);
-      if (domain == null) continue;
+      if (domain == null || _attempted.contains('$id|$domain')) continue;
       if (!(isAllowed?.call() ?? true)) return;
-      _attempted.add(id);
+      _attempted.add('$id|$domain');
       String? path;
       try {
         final bytes = await fetcher.fetch(domain);

@@ -142,4 +142,30 @@ void main() {
     expect(fetcher.domains, ['kendi2.com', 'kendi3.com']);
     expect(fetcher.maxConcurrent, 1);
   });
+
+  test('indirilen logonun web sitesi değişince yeni alan adı çekilir', () async {
+    final subs = await seed([sub('Kendi2', website: 'a.com')]);
+    await service.syncMissing(subs);
+
+    final saved = (await repo.watchAll().first).single;
+    await repo.update(
+      saved.copyWith(website: 'b.com', clearIcon: true),
+    );
+    await service.syncMissing(await repo.watchAll().first);
+
+    expect(fetcher.domains, ['a.com', 'b.com']);
+  });
+
+  test('başarısız olan abonelik web sitesi düzeltilince yeniden denenir',
+      () async {
+    fetcher.failFor = {'yanlis.com'};
+    final subs = await seed([sub('Kendi2', website: 'yanlis.com')]);
+    await service.syncMissing(subs);
+
+    final saved = (await repo.watchAll().first).single;
+    await repo.update(saved.copyWith(website: 'dogru.com'));
+    await service.syncMissing(await repo.watchAll().first);
+
+    expect(fetcher.domains, ['yanlis.com', 'dogru.com']);
+  });
 }
