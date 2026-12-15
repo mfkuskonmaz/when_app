@@ -7,8 +7,6 @@ import 'package:when_app/features/notifications/data/notification_providers.dart
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:when_app/features/settings/data/settings_providers.dart';
 
 class _FakeNotificationService extends NotificationService {
   @override

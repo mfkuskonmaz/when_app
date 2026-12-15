@@ -76,17 +76,6 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _startDate = picked);
-
-    Future<void> _pickTrialDate() async {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: _trialEndDate ?? DateTime.now().add(const Duration(days: 7)),
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2100),
-      );
-      if (picked != null) setState(() => _trialEndDate = picked);
-    }
-
   }
   Future<void> _pickTrialDate() async {
     final picked = await showDatePicker(

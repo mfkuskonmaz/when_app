@@ -3,7 +3,6 @@ import 'package:when_app/features/settings/data/settings_providers.dart';
 
 import '../../../core/notifications/notification_service.dart';
 import '../../subscriptions/data/providers.dart';
-import '../../subscriptions/data/providers.dart';
 
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   return NotificationService();
