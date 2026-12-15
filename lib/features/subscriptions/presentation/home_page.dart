@@ -7,8 +7,6 @@ import '../data/providers.dart';
 import '../domain/payment_schedule.dart';
 import '../domain/subscription.dart'; // summarize kısmını buradan alıyor
 import '../../stats/domain/spending_stats.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
-import '../../notifications/data/notification_providers.dart';
 import '../domain/subscription_filter.dart';
 import '../domain/trial.dart';
 
@@ -36,34 +34,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('WhenApp'),
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              icon: const Icon(Icons.notifications_active_outlined),
-              tooltip: 'Test bildirimi (sadece debug)',
-              onPressed: () async {
-                final service = ref.read(notificationServiceProvider);
-                await service.requestPermission();
-                await service.sendTest();
-              },
-            ),
-          IconButton(
-            icon: const Icon(Icons.calendar_month),
-            tooltip: 'Takvim',
-            onPressed: () => context.push('/calendar'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.pie_chart_outline),
-            tooltip: 'Özet',
-            onPressed: () => context.push('/stats'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Ayarlar',
-            onPressed: () => context.push('/settings'),
-          ),
-        ],
+        title: const Text('Merhaba 👋'),
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),

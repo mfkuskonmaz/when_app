@@ -57,7 +57,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Takvim')),
+      appBar: AppBar(
+        title: const Text('Takvim'),
+        automaticallyImplyLeading: false,
+      ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),

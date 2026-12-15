@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../notifications/data/notification_providers.dart';
 import '../data/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +13,10 @@ class SettingsPage extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ayarlar')),
+      appBar: AppBar(
+        title: const Text('Ayarlar'),
+        automaticallyImplyLeading: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -32,6 +37,19 @@ class SettingsPage extends ConsumerWidget {
               ref.read(reminderDaysProvider.notifier).set(selection.first);
             },
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: 32),
+            FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Test bildirimi gönder'),
+              onPressed: () async {
+                final service = ref.read(notificationServiceProvider);
+                await service.requestPermission();
+                await service.sendTest();
+              },
+            ),
+          ],
         ],
       ),
     );

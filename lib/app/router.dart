@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/subscriptions/domain/subscription.dart';
 import '../features/subscriptions/presentation/home_page.dart';
@@ -6,33 +7,56 @@ import '../features/subscriptions/presentation/subscription_form_page.dart';
 import '../features/calendar/presentation/calendar_page.dart';
 import '../features/stats/presentation/stats_page.dart';
 import '../features/settings/presentation/settings_page.dart';
+import 'app_shell.dart';
 
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+// go_router hangi adresin hangi ekranı açacağını bu listeden öğreniyor.
+// Dört sekme alt menülü shell içinde, form ise shell'in üstünde açılır.
 final appRouter = GoRouter(
+  navigatorKey: rootNavigatorKey,
   routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const HomePage(),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/', builder: (context, state) => const HomePage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/calendar',
+              builder: (context, state) => const CalendarPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/stats',
+              builder: (context, state) => const StatsPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/settings',
+              builder: (context, state) => const SettingsPage(),
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       path: '/form',
+      parentNavigatorKey: rootNavigatorKey,
       builder: (context, state) => SubscriptionFormPage(
         subscription: state.extra as Subscription?,
       ),
     ),
-    GoRoute(
-      path: '/calendar',
-      builder: (context, state) => const CalendarPage(),
-    ),
-    GoRoute(path: '/stats',
-        builder: (context, state) => const StatsPage()
-    ),
-    GoRoute(
-      path: '/settings',
-      builder: (context, state) => const SettingsPage(),
-    ),
   ],
-
-    // go_router hangi adresin hangi ekranı açacağını bu listeden öğreniyor.
-  // Rotayı eklemeden context.push('/stats') çağırırsak uygulama "sayfa bulunamadı" hatası verir.
 );
-

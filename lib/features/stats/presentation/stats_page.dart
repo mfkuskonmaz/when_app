@@ -20,7 +20,10 @@ String? _selectedCurrency;
   final subscriptions = ref.watch(subscriptionsProvider);
 
   return Scaffold(
-      appBar: AppBar(title: const Text('Özet')),
+      appBar: AppBar(
+        title: const Text('Özet'),
+        automaticallyImplyLeading: false,
+      ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error,stack) => Center(child: Text('Bir hata olustu: $error')),
