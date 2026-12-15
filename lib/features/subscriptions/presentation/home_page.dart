@@ -2,13 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/utils/formatters.dart';
 import '../data/providers.dart';
+import '../domain/home_summary.dart';
 import '../domain/payment_schedule.dart';
-import '../domain/subscription.dart'; // summarize kısmını buradan alıyor
-import '../../stats/domain/spending_stats.dart';
 import '../domain/subscription_filter.dart';
-import '../domain/trial.dart';
+import 'widgets/subscription_card.dart';
+import 'widgets/summary_card.dart';
 
 class HomePage extends ConsumerStatefulWidget { // BURADA ARAMA GEÇMİŞİNİ SAKLIYORUZ !!!
   const HomePage({super.key});
@@ -75,18 +74,12 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList()
             ..sort((a, b) => a.next.compareTo(b.next));
 
-          final currencies = active.map((s) => s.currency).toSet().toList()
-            ..sort();
+          final summary = buildHomeSummary(list, now);
 
           return Column(
             children: [
-              if (currencies.isNotEmpty)
-                _MonthlyTotalCard(
-                  totals: {
-                    for (final c in currencies)
-                      c: summarize(list, c, now: now).monthlyTotal,
-                  },
-                ),
+              if (summary.monthlyTotals.isNotEmpty)
+                SummaryCard(summary: summary),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(
@@ -144,14 +137,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                     : ListView(
                   padding: const EdgeInsets.only(bottom: 88),
                   children: [
-                    for (final item in items) ...[
-                      _SubscriptionTile(
+                    for (final item in items)
+                      SubscriptionCard(
                         subscription: item.sub,
                         nextDate: item.next,
                         daysLeft: item.next.difference(today).inDays,
                       ),
-                      const Divider(height: 1),
-                    ],
                     if (filteredPaused.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -160,10 +151,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
-                      for (final s in filteredPaused) ...[
-                        _SubscriptionTile(subscription: s),
-                        const Divider(height: 1),
-                      ],
+                      for (final s in filteredPaused)
+                        SubscriptionCard(subscription: s),
                     ],
                   ],
                 ),
@@ -176,148 +165,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         onPressed: () => context.push('/form'),
         icon: const Icon(Icons.add),
         label: const Text('Abonelik ekle'),
-      ),
-    );
-  }
-}
-
-/// Aylık toplam kartı. Farklı para birimleri toplanmaz, her biri ayrı satırda.
-class _MonthlyTotalCard extends StatelessWidget {
-  const _MonthlyTotalCard({required this.totals});
-
-  final Map<String, double> totals;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textColor = theme.colorScheme.onPrimaryContainer;
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Aylık toplam',
-              style: theme.textTheme.labelLarge?.copyWith(color: textColor),
-            ),
-            const SizedBox(height: 4),
-            for (final e in totals.entries)
-              Text(
-                formatMoney(e.value, e.key),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: textColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SubscriptionTile extends ConsumerWidget {
-  const _SubscriptionTile({
-    required this.subscription,
-    this.nextDate,
-    this.daysLeft,
-  });
-
-  final Subscription subscription;
-  final DateTime? nextDate;
-  final int? daysLeft;
-
-  /// Duraklatılmış abonelikte sonraki ödeme tarihi verilmez.
-  bool get _paused => nextDate == null;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = subscription;
-    final theme = Theme.of(context);
-    final trial = trialDaysLeft(s, DateTime.now());
-
-    return Dismissible(
-      key: ValueKey(s.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: theme.colorScheme.errorContainer,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        child: Icon(
-          Icons.delete_outline,
-          color: theme.colorScheme.onErrorContainer,
-        ),
-      ),
-      confirmDismiss: (direction) => _confirmDelete(context, s.name),
-      onDismissed: (direction) {
-        ref.read(subscriptionRepositoryProvider).delete(s.id!);
-      },
-      child: Opacity(
-        opacity: _paused ? 0.55 : 1,
-        child: ListTile(
-          leading: CircleAvatar(
-            child: Text(s.name.characters.first.toUpperCase()),
-          ),
-          title: Text(s.name),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _paused
-                    ? 'Duraklatıldı · ${s.period.label}'
-                    : '${formatDate(nextDate!)} · ${s.period.label}',
-              ),
-              if (trial != null && !_paused)
-                Text(
-                  trialLabel(trial),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.tertiary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-          ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatMoney(s.amount, s.currency),
-                style: theme.textTheme.titleMedium,
-              ),
-              if (daysLeft != null)
-                Text(
-                  daysLeftLabel(daysLeft!),
-                  style: theme.textTheme.bodySmall,
-                ),
-            ],
-          ),
-          onTap: () => context.push('/form', extra: s),
-        ),
-      ),
-    );
-  }
-
-  Future<bool?> _confirmDelete(BuildContext context, String name) {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Abonelik silinsin mi?'),
-        content: Text('"$name" aboneliği kalıcı olarak silinecek.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sil'),
-          ),
-        ],
       ),
     );
   }
