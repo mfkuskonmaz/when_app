@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../../core/utils/dates.dart';
 import 'billing_period.dart';
 
 /*  Mantık şu: aylıkta başlangıçtan kaç ay geçtiğini (n) bulup "n. ödeme tarihi bu gün mü" diye bakıyoruz.
@@ -67,10 +68,7 @@ bool occursOn(
 
   switch (period) {
     case BillingPeriod.weekly:
-      // UTC kullaniyoruz yaz saati uygulamasi gun sayisini bozmasin diye
-      final days = DateTime.utc(d.year , d.month, d.day)
-          .difference(DateTime.utc(start.year, start.month, start.day));
-      return days.inDays % 7 == 0;
+      return daysBetween(start, d) % 7 == 0;
     case BillingPeriod.monthly:
       final n = (d.year - start.year  ) * 12 + d.month - start.month;
       return occurrenceAt(start, period, n) == d;

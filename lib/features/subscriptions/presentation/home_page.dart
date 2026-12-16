@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_colors.dart';
+import '../../../core/time/today_provider.dart';
+import '../../../core/utils/dates.dart';
 import '../data/providers.dart';
 import '../domain/home_summary.dart';
 import '../domain/payment_schedule.dart';
@@ -45,8 +47,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         data: (list) {
           if (list.isEmpty) return const _EmptyState();
 
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
+          final today = ref.watch(todayProvider);
 
           final active = list.where((s) => s.isActive).toList();
           final paused = list.where((s) => !s.isActive).toList();
@@ -71,6 +72,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 (s) => (sub: s, next: nextPaymentDate(
                     s.startDate,
                     s.period,
+                    from: today,
                     trialEnd: s.trialEndDate,
                   ),
                 ),
@@ -78,7 +80,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList()
             ..sort((a, b) => a.next.compareTo(b.next));
 
-          final summary = buildHomeSummary(list, now);
+          final summary = buildHomeSummary(list, today);
 
           // Sıralı belirme yalnızca ilk veri gelişinde oynar; arama/filtre
           // sırasında yeniden oynamaz.
@@ -153,7 +155,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         child: SubscriptionCard(
                           subscription: items[i].sub,
                           nextDate: items[i].next,
-                          daysLeft: items[i].next.difference(today).inDays,
+                          daysLeft: daysBetween(today, items[i].next),
                         ),
                       ),
                     if (filteredPaused.isNotEmpty) ...[

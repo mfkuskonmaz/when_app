@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_colors.dart';
+import '../../../../core/time/today_provider.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/days_chip.dart';
 import '../../../../core/widgets/pressable_scale.dart';
@@ -47,7 +48,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     final s = subscription;
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final trial = trialDaysLeft(s, DateTime.now());
+    final trial = trialDaysLeft(s, ref.watch(todayProvider));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

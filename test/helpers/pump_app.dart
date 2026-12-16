@@ -33,6 +33,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   List<Subscription> subs = const [],
   Brightness platformBrightness = Brightness.light,
+  List overrides = const [],
 }) async {
   tester.platformDispatcher.platformBrightnessTestValue = platformBrightness;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -49,6 +50,7 @@ Future<void> pumpApp(
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
         ),
+        ...overrides,
       ],
       child: const WhenApp(),
     ),

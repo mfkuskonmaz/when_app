@@ -1,16 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/time/today_provider.dart';
 import '../features/logos/data/logo_providers.dart';
 import '../features/notifications/data/notification_providers.dart';
 import 'router.dart';
 import 'theme.dart';
 
-class WhenApp extends ConsumerWidget {
+class WhenApp extends ConsumerStatefulWidget {
   const WhenApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WhenApp> createState() => _WhenAppState();
+}
+
+class _WhenAppState extends ConsumerState<WhenApp> {
+  // Uygulama arka planda gece yarısını geçerse "kaç gün kaldı" bilgileri
+  // öne gelince yenilenir.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => ref.read(todayProvider.notifier).refresh(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.watch(reminderSyncProvider);
     ref.watch(logoSyncProvider);
 
