@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,19 @@ void main() {
     await tester.tap(find.byKey(const Key('add-fab')));
     await tester.pumpAndSettle();
     expect(find.text('Yeni abonelik'), findsOneWidget);
+  });
+
+  testWidgets('yeni abonelik formu açıkken alt menü görünmez', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('add-fab')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ayarlar').hitTestable(), findsNothing);
+  });
+
+  test('uygulama dikey yönde kilitlidir', () {
+    final manifest =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:screenOrientation="portrait"'));
   });
 
   testWidgets('kaydırma ilerledikçe çöp ikonu büyür', (tester) async {

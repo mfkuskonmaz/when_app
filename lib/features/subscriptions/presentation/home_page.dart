@@ -242,6 +242,8 @@ class _AddButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(17),
     );
     return OpenContainer(
+      // Form alt menünün dışında, tam ekran açılır.
+      useRootNavigator: true,
       transitionDuration:
           instant ? Duration.zero : const Duration(milliseconds: 400),
       closedShape: shape,
