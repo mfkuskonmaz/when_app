@@ -84,4 +84,19 @@ void main(){
       expect(result.byCategory['Eğlence'], 30);
     });
   });
+
+  test('denemedeki abonelikler toplama girmez ama ayrıca sayılır', () {
+    final now = DateTime(2026, 3, 1);
+    final inTrial = Subscription(
+      name: 'Deneme',
+      amount: 100,
+      period: BillingPeriod.monthly,
+      startDate: DateTime(2026, 2, 20),
+      trialEndDate: DateTime(2026, 3, 20),
+    );
+    final result = summarize([inTrial, sub(amount: 30)], 'TRY', now: now);
+    expect(result.count, 1);
+    expect(result.trialCount, 1);
+    expect(result.monthlyTotal, 30);
+  });
 }

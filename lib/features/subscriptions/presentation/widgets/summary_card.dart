@@ -15,7 +15,9 @@ class SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final next = summary.nextInDays;
+    final trials = summary.trialCount;
     final subtitle = '${summary.activeCount} aktif abonelik'
+        '${trials == 0 ? '' : ' · $trials denemede'}'
         '${next == null ? '' : ' · Sıradaki: ${daysLeftLabel(next)}'}';
 
     return Container(

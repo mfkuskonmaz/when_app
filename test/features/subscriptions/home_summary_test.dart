@@ -42,4 +42,25 @@ void main() {
     ], DateTime(2026, 12, 16));
     expect(s.monthlyTotals.keys.toSet(), {'TRY', 'USD'});
   });
+
+  test('sıradaki gün verilen tarihe göre hesaplanır, cihaz saatine göre değil', () {
+    final now = DateTime(2025, 6, 16);
+    final s = buildHomeSummary([sub(start: DateTime(2025, 1, 18))], now);
+    expect(s.nextInDays, 2);
+  });
+
+  test('denemedeki abonelikler sayılır', () {
+    final now = DateTime(2026, 3, 1);
+    final s = buildHomeSummary([
+      sub(name: 'A'),
+      Subscription(
+        name: 'B',
+        amount: 10,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 2, 20),
+        trialEndDate: DateTime(2026, 3, 20),
+      ),
+    ], now);
+    expect(s.trialCount, 1);
+  });
 }

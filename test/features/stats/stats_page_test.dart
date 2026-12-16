@@ -70,4 +70,23 @@ void main() {
     }
     expect(find.byType(AppCard), findsNWidgets(3));
   });
+
+  testWidgets('tüm abonelikler denemedeyse boş grafik yerine açıklama görünür',
+      (tester) async {
+    final now = DateTime.now();
+    await pumpApp(tester, subs: [
+      Subscription(
+        id: 1,
+        name: 'Deneme',
+        amount: 100,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(now.year, now.month, now.day),
+        trialEndDate: DateTime(now.year, now.month, now.day + 10),
+      ),
+    ]);
+    await tester.tap(find.text('Özet'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PieChart), findsNothing);
+    expect(find.textContaining('deneme sürecinde'), findsOneWidget);
+  });
 }

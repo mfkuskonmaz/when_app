@@ -34,6 +34,7 @@ class SpendingSummary {
     required this.yearlyTotal,
     required this.byCategory,
     required this.count,
+    this.trialCount = 0,
   });
 
   final double monthlyTotal;
@@ -42,6 +43,9 @@ class SpendingSummary {
   /// Kategori adı → aylık karşılık toplamı.
   final Map<String, double> byCategory;
   final int count;
+
+  /// Denemesi süren, bu yüzden toplama girmeyen abonelik sayısı.
+  final int trialCount;
 }
 
 /// Sadece aktif ve seçili para birimindeki abonelikleri özetler.
@@ -52,12 +56,10 @@ SpendingSummary summarize(
   DateTime? now,
 }) {
   final today = now ?? DateTime.now();
-  final items = all
-      .where((s) =>
-          s.isActive &&
-          s.currency == currency &&
-          trialDaysLeft(s, today) == null)
-      .toList();
+  final candidates =
+      all.where((s) => s.isActive && s.currency == currency).toList();
+  final items =
+      candidates.where((s) => trialDaysLeft(s, today) == null).toList();
 
   var monthly = 0.0;
   var yearly = 0.0;
@@ -75,5 +77,6 @@ SpendingSummary summarize(
     yearlyTotal: yearly,
     byCategory: byCategory,
     count: items.length,
+    trialCount: candidates.length - items.length,
   );
 }

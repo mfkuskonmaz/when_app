@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/time/today_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../subscriptions/data/providers.dart';
 import '../domain/spending_stats.dart';
@@ -45,7 +46,7 @@ String? _selectedCurrency;
         return _StatsContent(
           currencies: currencies,
           currency: currency,
-          summary: summarize(active, currency),
+          summary: summarize(active, currency, now: ref.watch(todayProvider)),
           onCurrencyChanged: (value) =>
               setState(() => _selectedCurrency = value),
         );
@@ -111,10 +112,20 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
       ),
       const SizedBox(height: 4),
       Text(
-        '${summary.count} aktif abonelik',
+        '${summary.count} aktif abonelik'
+        '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}',
         style: theme.textTheme.bodySmall,
       ),
       const SizedBox(height: 24),
+      if (entries.isEmpty)
+        AppCard(
+          child: Text(
+            'Bu para birimindeki abonelikler deneme sürecinde. '
+            'Deneme bitince ödemeler burada görünür.',
+            style: theme.textTheme.bodyMedium,
+          ),
+        )
+      else ...[
       Text(
         'Kategoriye göre aylık dağılım',
         style: theme.textTheme.titleMedium,
@@ -170,6 +181,7 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
             ),
           ),
         ),
+      ],
       const SizedBox(height: 16),
       Text(
         'Haftalık ve yıllık abonelikler aylık karşılığına çevrilerek hesaplanır. '
