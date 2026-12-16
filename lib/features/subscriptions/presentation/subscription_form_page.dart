@@ -63,6 +63,8 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   // Mevcut galeri fotoğrafı kaldırıldı; dosya kayıtta silinir.
   bool _photoRemoved = false;
   bool _consentAsked = false;
+  // Kayıt ya da silme sürerken düğmelere tekrar basılması yok sayılır.
+  bool _busy = false;
 
   bool get _isEdit => widget.subscription != null;
 
@@ -177,18 +179,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               title: const Text('Galeriden seç'),
               onTap: () => Navigator.pop(context, _IconAction.pick),
             ),
-            if (_hasGalleryPhoto) ...[
-              ListTile(
-                leading: const Icon(Icons.auto_awesome_outlined),
-                title: const Text('Logoyu kullan'),
-                onTap: () => Navigator.pop(context, _IconAction.removePhoto),
-              ),
+            if (_hasGalleryPhoto)
               ListTile(
                 leading: const Icon(Icons.delete_outline),
-                title: const Text('Kaldır'),
+                title: const Text('Fotoğrafı kaldır'),
+                subtitle: const Text('Yerine logo ya da baş harf gösterilir'),
                 onTap: () => Navigator.pop(context, _IconAction.removePhoto),
               ),
-            ],
           ],
         ),
       ),
@@ -207,8 +204,10 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     }
   }
 
+  /// Sonlu bir sayı değilse (NaN, Infinity dahil) null döner.
   double? _parseAmount(String text) {
-    return double.tryParse(text.trim().replaceAll(',', '.'));
+    final value = double.tryParse(text.trim().replaceAll(',', '.'));
+    return value != null && value.isFinite ? value : null;
   }
 
   Future<void> _pickDate() async {
@@ -231,9 +230,25 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   }
 
   Future<void> _save() async {
+    if (_busy) return;
     if (!_formKey.currentState!.validate()) return;
-    await _askLogoConsent();
-    if (!mounted) return;
+    _busy = true;
+    try {
+      await _askLogoConsent();
+      if (!mounted) return;
+      if (!await _persist()) return;
+      if (!mounted) return;
+      await showSuccessCheck(context);
+      if (!mounted) return;
+      // Form hem rota (düzenleme) hem OpenContainer (yeni) olarak açılır.
+      Navigator.of(context).pop();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// Aboneliği yazar; başarısızsa kullanıcıya söyler ve false döner.
+  Future<bool> _persist() async {
 
     final name = _nameController.text.trim();
     final website = _websiteController.text.trim();
@@ -258,21 +273,67 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     final storage = ref.read(iconStorageProvider);
     final notifications = ref.read(notificationServiceProvider);
     final int id;
-    if (_isEdit) {
-      id = subscription.id!;
-      await repository.update(subscription);
-    } else {
-      id = await repository.add(subscription);
-      await notifications.requestPermission();
-
+    try {
+      if (_isEdit) {
+        id = subscription.id!;
+        await repository.update(subscription);
+      } else {
+        id = await repository.add(subscription);
+      }
+    } catch (error) {
+      debugPrint('Abonelik kaydedilemedi: $error');
+      _showError('Kaydedilemedi, tekrar dene.');
+      return false;
+    }
+    // Abonelik yazıldı; izin isteği ve görsel hatası kaydı geri almaz.
+    if (!_isEdit) {
+      await notifications.requestPermission().catchError((_) => false);
     }
     await _saveIcon(repository, storage, subscription.copyWith(id: id));
+    return true;
+  }
 
+  Future<void> _delete() async {
+    if (_busy) return;
+    final s = widget.subscription!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Abonelik silinsin mi?'),
+        content: Text('"${s.name}" aboneliği kalıcı olarak silinecek.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    _busy = true;
+    try {
+      await ref.read(subscriptionRepositoryProvider).delete(s.id!);
+    } catch (error) {
+      debugPrint('Abonelik silinemedi: $error');
+      _showError('Silinemedi, tekrar dene.');
+      _busy = false;
+      return;
+    }
+    await _deleteQuietly(ref.read(iconStorageProvider), s.iconPath);
+    _busy = false;
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  void _showError(String message) {
     if (!mounted) return;
-    await showSuccessCheck(context);
-    if (!mounted) return;
-    // Form hem rota (düzenleme) hem OpenContainer (yeni) olarak açılır.
-    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Görsel değişikliklerini [SubscriptionRepository.setIcon] ile yazar ve
@@ -321,6 +382,14 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? 'Aboneliği düzenle' : 'Yeni abonelik'),
+        actions: [
+          if (_isEdit)
+            IconButton(
+              tooltip: 'Sil',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _delete,
+            ),
+        ],
       ),
       body: Form(
         key: _formKey,
@@ -345,6 +414,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             TextFormField(
               controller: _nameController,
               focusNode: _nameFocus,
+              maxLength: 100,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Ad',

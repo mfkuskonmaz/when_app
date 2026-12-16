@@ -35,6 +35,13 @@ class _FailingCopyStorage extends IconStorage {
       throw const FileSystemException('kopyalanamadı');
 }
 
+class _FailingAddRepository extends SubscriptionRepository {
+  _FailingAddRepository(super.db);
+
+  @override
+  Future<int> add(Subscription s) async => throw StateError('disk dolu');
+}
+
 class FormEnv {
   FormEnv(this.prefs, this.repo, this.iconDir, this.photo);
 
@@ -66,6 +73,7 @@ Future<FormEnv> pumpForm(
   Map<String, Object> prefs = const {},
   Subscription? existing,
   IconStorage Function(Directory iconDir)? storage,
+  bool failingAdd = false,
 }) async {
   // Formun tamamı (kaydet düğmesi dahil) ekrana sığsın.
   tester.view.physicalSize = const Size(1080, 2400);
@@ -108,6 +116,10 @@ Future<FormEnv> pumpForm(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         databaseProvider.overrideWithValue(db),
+        if (failingAdd)
+          subscriptionRepositoryProvider.overrideWithValue(
+            _FailingAddRepository(db),
+          ),
         iconStorageProvider.overrideWithValue(
           storage?.call(iconDir) ?? IconStorage(() async => iconDir),
         ),
@@ -316,7 +328,7 @@ void main() {
     expect(env.storedIcons, isEmpty);
   });
 
-  testWidgets('Kaldır galeri fotoğrafını kayıtta siler', (tester) async {
+  testWidgets('Fotoğrafı kaldır galeri fotoğrafını kayıtta siler', (tester) async {
     final old = File('${_tempDir('old_icon').path}/old.jpg')
       ..writeAsBytesSync([1]);
     final env = await pumpForm(
@@ -325,8 +337,9 @@ void main() {
     );
     await tester.tap(find.byType(SubscriptionAvatar));
     await tester.pumpAndSettle();
-    expect(find.text('Logoyu kullan'), findsOneWidget);
-    await tester.tap(find.text('Kaldır'));
+    expect(find.text('Fotoğrafı kaldır'), findsOneWidget);
+    expect(find.text('Logoyu kullan'), findsNothing);
+    await tester.tap(find.text('Fotoğrafı kaldır'));
     await tester.pumpAndSettle();
     expect(old.existsSync(), isTrue); // kayda kadar dosya kalır
 
@@ -344,8 +357,7 @@ void main() {
     await tester.tap(find.byType(SubscriptionAvatar));
     await tester.pumpAndSettle();
     expect(find.text('Galeriden seç'), findsOneWidget);
-    expect(find.text('Logoyu kullan'), findsNothing);
-    expect(find.text('Kaldır'), findsNothing);
+    expect(find.text('Fotoğrafı kaldır'), findsNothing);
   });
 
   testWidgets('indirilen logoda web sitesi değişince logo temizlenir',
@@ -402,5 +414,96 @@ void main() {
     await _finishSave(tester);
     expect(find.byKey(const Key('success-check')), findsNothing);
     expect(find.text('Ana sayfa'), findsOneWidget);
+  });
+
+  testWidgets('Ekle düğmesine üst üste basılınca tek kayıt oluşur',
+      (tester) async {
+    final env = await pumpForm(tester);
+    await tester.enterText(_field('Ad'), 'Netflix');
+    await tester.enterText(_field('Tutar'), '50');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Ekle'));
+      await tester.tap(find.text('Ekle'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await _finishSave(tester);
+
+    final all = await tester.runAsync(() async => env.repo.watchAll().first);
+    expect(all, hasLength(1));
+  });
+
+  testWidgets('NaN ve sonsuz tutar kabul edilmez', (tester) async {
+    final env = await pumpForm(tester);
+    await tester.enterText(_field('Ad'), 'Netflix');
+    for (final value in ['NaN', 'Infinity']) {
+      await tester.enterText(_field('Tutar'), value);
+      await tester.tap(find.text('Ekle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Geçerli bir tutar gir'), findsOneWidget);
+    }
+    final all = await tester.runAsync(() async => env.repo.watchAll().first);
+    expect(all, isEmpty);
+  });
+
+  testWidgets('ad 100 karakterle sınırlıdır', (tester) async {
+    await pumpForm(tester);
+    await tester.enterText(_field('Ad'), 'a' * 150);
+    await tester.pump();
+    final field = tester.widget<EditableText>(
+      find.descendant(of: _field('Ad'), matching: find.byType(EditableText)),
+    );
+    expect(field.controller.text.length, 100);
+  });
+
+  testWidgets('kayıt başarısız olursa hata gösterilir ve form açık kalır',
+      (tester) async {
+    await pumpForm(tester, failingAdd: true);
+    await tester.enterText(_field('Ad'), 'Netflix');
+    await tester.enterText(_field('Tutar'), '50');
+    await _tapAndWait(tester, find.text('Ekle'));
+
+    expect(find.text('Kaydedilemedi, tekrar dene.'), findsOneWidget);
+    expect(find.text('Ana sayfa'), findsNothing);
+    expect(find.byKey(const Key('success-check')), findsNothing);
+  });
+
+  testWidgets('yeni abonelik formunda Sil düğmesi yok', (tester) async {
+    await pumpForm(tester);
+    expect(find.byTooltip('Sil'), findsNothing);
+  });
+
+  testWidgets('düzenleme ekranındaki Sil onaydan sonra aboneliği ve görseli siler',
+      (tester) async {
+    final old = File('${_tempDir('old_icon').path}/old.jpg')
+      ..writeAsBytesSync([1]);
+    final env = await pumpForm(
+      tester,
+      existing: _sample(iconPath: old.path, iconSource: IconSource.gallery),
+    );
+    // Avatar dosyayı okuyor; okuma bitmeden Windows dosyayı silemez.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.tap(find.byTooltip('Sil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abonelik silinsin mi?'), findsOneWidget);
+
+    // Vazgeç hiçbir şey silmez.
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(() async => env.repo.watchAll().first),
+        hasLength(1));
+
+    await tester.tap(find.byTooltip('Sil'));
+    await tester.pumpAndSettle();
+    await _tapAndWait(tester, find.widgetWithText(FilledButton, 'Sil'));
+
+    expect(find.text('Ana sayfa'), findsOneWidget);
+    expect(await tester.runAsync(() async => env.repo.watchAll().first),
+        isEmpty);
+    expect(old.existsSync(), isFalse);
   });
 }
