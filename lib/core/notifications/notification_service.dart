@@ -8,6 +8,7 @@ import '../../features/notifications/domain/trial_reminder.dart';
 import '../../features/subscriptions/domain/billing_period.dart';
 import '../../features/subscriptions/domain/subscription.dart';
 import '../utils/formatters.dart';
+import '../utils/latest_only_queue.dart';
 
 class NotificationService {
   NotificationService([FlutterLocalNotificationsPlugin? plugin])
@@ -15,6 +16,9 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+  // Liste art arda değişince planlamalar üst üste binmesin; araya girenler
+  // eskidiği için yalnızca sonuncusu yapılır.
+  final _queue = LatestOnlyQueue();
 
   static const _channelId = 'payment_reminders';
 // static const _daysBefore = 1;
@@ -65,11 +69,22 @@ class NotificationService {
   }
 
   /// Tüm planlı bildirimleri silip abonelik listesine göre yeniden kurar.
+  /// Önceki planlama sürüyorsa onun bitmesini bekler.
   Future<void> rescheduleAll(
-      List<Subscription> subscriptions, {
-        DateTime? now,
-        int daysBefore = 1,
-      }) async {
+    List<Subscription> subscriptions, {
+    DateTime? now,
+    int daysBefore = 1,
+  }) {
+    return _queue.run(
+      () => _reschedule(subscriptions, now: now, daysBefore: daysBefore),
+    );
+  }
+
+  Future<void> _reschedule(
+    List<Subscription> subscriptions, {
+    DateTime? now,
+    required int daysBefore,
+  }) async {
     try {
       await init();
       await _plugin.cancelAll();

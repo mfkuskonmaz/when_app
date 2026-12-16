@@ -8,9 +8,11 @@ import 'icon_storage.dart';
 import 'logo_fetcher.dart';
 import 'logo_sync_service.dart';
 
-final logoFetcherProvider = Provider<LogoFetcher>(
-  (ref) => HttpLogoFetcher(http.Client()),
-);
+final logoFetcherProvider = Provider<LogoFetcher>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return HttpLogoFetcher(client);
+});
 
 final iconStorageProvider = Provider<IconStorage>(
   (ref) => IconStorage(getApplicationDocumentsDirectory),
