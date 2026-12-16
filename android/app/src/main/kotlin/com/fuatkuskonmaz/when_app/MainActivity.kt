@@ -1,4 +1,4 @@
-package com.example.when_app
+package com.fuatkuskonmaz.when_app
 
 import io.flutter.embedding.android.FlutterActivity
 

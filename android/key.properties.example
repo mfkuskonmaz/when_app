@@ -1,0 +1,10 @@
+# Bu dosyayı key.properties adıyla kopyalayıp kendi değerlerinle doldur.
+# key.properties ve .jks dosyası git'e eklenmez (android/.gitignore).
+#
+# Anahtar oluşturmak için:
+#   keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA \
+#     -keysize 2048 -validity 10000 -alias upload
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=C:/Users/<kullanici>/upload-keystore.jks
