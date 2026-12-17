@@ -1,13 +1,103 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:when_app/app/theme.dart';
+import 'package:when_app/core/database/app_database.dart';
+import 'package:when_app/core/notifications/notification_service.dart';
+import 'package:when_app/features/notifications/data/notification_providers.dart';
+import 'package:when_app/features/settings/data/settings_providers.dart';
+import 'package:when_app/features/subscriptions/data/providers.dart';
+import 'package:when_app/features/subscriptions/data/subscription_repository.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
+import 'package:when_app/features/subscriptions/presentation/subscription_form_page.dart';
 import 'package:when_app/features/subscriptions/presentation/widgets/subscription_card.dart';
 
 import '../../helpers/pump_app.dart';
+
+class _FakeNotificationService extends NotificationService {
+  @override
+  Future<bool> requestPermission() async => true;
+}
+
+Future<SubscriptionRepository> _pumpStandaloneForm(
+  WidgetTester tester, {
+  Subscription? existing,
+}) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({'logo_lookup': false});
+  final prefs = await SharedPreferences.getInstance();
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  final repo = SubscriptionRepository(db);
+
+  Subscription? saved;
+  if (existing != null) {
+    saved = await tester.runAsync(() async {
+      await repo.add(existing);
+      return (await repo.watchAll().first).single;
+    });
+  }
+
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(body: Text('Ana sayfa')),
+      ),
+      GoRoute(
+        path: '/form',
+        builder: (context, state) =>
+            SubscriptionFormPage(subscription: state.extra as Subscription?),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        databaseProvider.overrideWithValue(db),
+        notificationServiceProvider.overrideWithValue(
+          _FakeNotificationService(),
+        ),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: router,
+        locale: const Locale('tr', 'TR'),
+        supportedLocales: const [Locale('tr', 'TR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      ),
+    ),
+  );
+  router.push('/form', extra: saved);
+  await tester.pumpAndSettle();
+  return repo;
+}
+
+Future<void> _tapSaveAndWait(WidgetTester tester, String label) async {
+  await tester.runAsync(() async {
+    await tester.tap(find.text(label));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  });
+  for (var i = 0; i < 3; i++) {
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+  }
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUpAll(() => initializeDateFormatting('tr_TR'));
@@ -64,5 +154,71 @@ void main() {
     expect(large, lessThanOrEqualTo(1.25));
     await gesture.up();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('anahtar açılınca tutar alanı gizlenir ve tutarsız kaydedilir', (
+    tester,
+  ) async {
+    final repo = await _pumpStandaloneForm(tester);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Ad'), 'Elektrik');
+    await tester.tap(find.byKey(const Key('variable-switch')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('amount-field')), findsNothing);
+    await _tapSaveAndWait(tester, 'Ekle');
+
+    final saved = (await tester.runAsync(() => repo.watchAll().first))!.single;
+    expect(saved.name, 'Elektrik');
+    expect(saved.isVariableAmount, isTrue);
+    expect(saved.amount, 0);
+  });
+
+  testWidgets('değişken kayıt düzenlenirken anahtar açık gelir', (tester) async {
+    await _pumpStandaloneForm(
+      tester,
+      existing: Subscription(
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    );
+    final tile = tester.widget<SwitchListTile>(
+      find.byKey(const Key('variable-switch')),
+    );
+    expect(tile.value, isTrue);
+    expect(find.byKey(const Key('amount-field')), findsNothing);
+  });
+
+  testWidgets('değişken kayıtta anahtar kapatılınca tutar boş gelir ve tutar istenir', (
+    tester,
+  ) async {
+    await _pumpStandaloneForm(
+      tester,
+      existing: Subscription(
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    );
+    await tester.tap(find.byKey(const Key('variable-switch')));
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('amount-field')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, '');
+
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Geçerli bir tutar gir'), findsOneWidget);
   });
 }

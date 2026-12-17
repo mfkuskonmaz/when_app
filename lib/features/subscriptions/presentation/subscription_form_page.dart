@@ -52,6 +52,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   late String _category;
   late DateTime _startDate;
   late bool _isActive;
+  late bool _isVariableAmount;
   DateTime? _trialEndDate;
 
   late final TextEditingController _websiteController;
@@ -81,7 +82,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _nameFocus.addListener(() {
       if (!_nameFocus.hasFocus) _askLogoConsent();
     });
-    _amountController = TextEditingController(text: s?.amount.toString().replaceAll('.',','),
+    _isVariableAmount = s?.isVariableAmount ?? false;
+    _amountController = TextEditingController(
+      text: s == null || s.isVariableAmount
+          ? ''
+          : s.amount.toString().replaceAll('.', ','),
     );
     _period = s?.period ?? BillingPeriod.monthly;
     _currency = s?.currency ?? 'TRY';
@@ -255,13 +260,14 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     final subscription = Subscription(
       id: widget.subscription?.id,
       name: name,
-      amount: _parseAmount(_amountController.text)!,
+      amount: _isVariableAmount ? 0 : _parseAmount(_amountController.text)!,
       currency: _currency,
       period: _period,
       startDate: _startDate,
       category: _category,
       isActive: _isActive,
       trialEndDate: _trialEndDate,
+      isVariableAmount: _isVariableAmount,
       // Alan gizliyse (marka eşleşti ya da izin yok) mevcut değer korunur.
       // Adın tahmini saklanmaz; böylece ad değişince tahmin de değişir.
       website: _websiteVisible(ref.read(logoLookupProvider))
@@ -442,46 +448,57 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 onChanged: (_) => _websiteEdited = true,
               ),
             ],
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: TextFormField(
-                    controller: _amountController,
-                    keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Tutar',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      final amount = _parseAmount(value ?? '');
-                      if (amount == null || amount <= 0) {
-                        return 'Geçerli bir tutar gir';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _currency,
-                    decoration: const InputDecoration(
-                      labelText: 'Para birimi',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final c in _currencies)
-                        DropdownMenuItem(value: c, child: Text(c)),
-                    ],
-                    onChanged: (value) => setState(() => _currency = value!),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('variable-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tutar her ay değişiyor'),
+              value: _isVariableAmount,
+              onChanged: (value) => setState(() => _isVariableAmount = value),
             ),
+            if (!_isVariableAmount) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      key: const Key('amount-field'),
+                      controller: _amountController,
+                      keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Tutar',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final amount = _parseAmount(value ?? '');
+                        if (amount == null || amount <= 0) {
+                          return 'Geçerli bir tutar gir';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _currency,
+                      decoration: const InputDecoration(
+                        labelText: 'Para birimi',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        for (final c in _currencies)
+                          DropdownMenuItem(value: c, child: Text(c)),
+                      ],
+                      onChanged: (value) => setState(() => _currency = value!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             SegmentedButton<BillingPeriod>(
               segments: [
