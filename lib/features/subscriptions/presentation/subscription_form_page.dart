@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,9 @@ import '../../logos/data/logo_providers.dart';
 import '../../logos/domain/brand_catalog.dart';
 import '../../logos/domain/domain_guess.dart';
 import '../../logos/presentation/subscription_avatar.dart';
+import '../../scan/data/scan_providers.dart';
+import '../../scan/domain/bill_parser.dart';
+import '../../scan/domain/scanned_bill.dart';
 import '../../settings/data/settings_providers.dart';
 import '../data/providers.dart';
 import '../data/subscription_repository.dart';
@@ -66,6 +71,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   bool _consentAsked = false;
   // Kayıt ya da silme sürerken düğmelere tekrar basılması yok sayılır.
   bool _busy = false;
+  // OCR okuma sürerken tarama düğmesi devre dışı kalır.
+  bool _scanning = false;
+  // Taramayla dolan alanlar kısa süre vurgulanır.
+  Set<String> _highlightedFields = const {};
+  Timer? _highlightTimer;
 
   bool get _isEdit => widget.subscription != null;
 
@@ -97,6 +107,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   }
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _nameController.dispose();
     _amountController.dispose();
     _websiteController.dispose();
@@ -213,6 +224,109 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   double? _parseAmount(String text) {
     final value = double.tryParse(text.trim().replaceAll(',', '.'));
     return value != null && value.isFinite ? value : null;
+  }
+
+  String _formatScannedAmount(double amount) {
+    if (amount == amount.roundToDouble()) {
+      return amount.toInt().toString();
+    }
+    return amount.toStringAsFixed(2).replaceAll('.', ',');
+  }
+
+  Future<void> _scanBill() async {
+    if (_scanning || _busy) return;
+    final source = await showModalBottomSheet<ScanSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Kamera'),
+              onTap: () => Navigator.pop(context, ScanSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeri'),
+              onTap: () => Navigator.pop(context, ScanSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    setState(() => _scanning = true);
+    try {
+      final path = await ref.read(billImagePickerProvider)(source);
+      if (path == null || !mounted) return;
+      final text = await ref.read(textRecognizerProvider)(path);
+      if (!mounted) return;
+      final bill = parseBill(text);
+      if (bill.isEmpty) {
+        _showError('Faturada bilgi bulamadım');
+        return;
+      }
+      _applyScannedBill(bill);
+    } catch (error) {
+      debugPrint('Fatura okunamadı: $error');
+      _showError('Faturada bilgi bulamadım');
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  void _applyScannedBill(ScannedBill bill) {
+    final filled = <String>{};
+    if (bill.website != null) {
+      _websiteEdited = true;
+      _websiteController.text = bill.website!;
+      filled.add('website');
+    }
+    if (bill.name != null) {
+      _nameController.text = bill.name!;
+      filled.add('name');
+    }
+    if (bill.amount != null) {
+      _amountController.text = _formatScannedAmount(bill.amount!);
+      filled.add('amount');
+    }
+    setState(() {
+      if (bill.currency != null && _currencies.contains(bill.currency)) {
+        _currency = bill.currency!;
+        filled.add('currency');
+      }
+      if (bill.category != null && _categories.contains(bill.category)) {
+        _category = bill.category!;
+        filled.add('category');
+      }
+      if (bill.date != null) {
+        _startDate = bill.date!;
+        filled.add('date');
+      }
+      if (bill.period != null) {
+        _period = bill.period!;
+        filled.add('period');
+      }
+      if (bill.variableAmount) {
+        _isVariableAmount = true;
+        filled.add('variable');
+      }
+      _highlightedFields = filled;
+    });
+    _highlightTimer?.cancel();
+    _highlightTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _highlightedFields = const {});
+    });
+    _showError('Bilgileri kontrol et');
+  }
+
+  Color? _fieldHighlight(BuildContext context, String field) {
+    if (!_highlightedFields.contains(field)) return null;
+    return Theme.of(
+      context,
+    ).colorScheme.primaryContainer.withValues(alpha: 0.45);
   }
 
   Future<void> _pickDate() async {
@@ -416,16 +530,34 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 ),
               ),
             ),
+            if (!_isEdit) ...[
+              const SizedBox(height: 12),
+              Center(
+                child: OutlinedButton(
+                  key: const Key('scan-button'),
+                  onPressed: _scanning ? null : _scanBill,
+                  child: _scanning
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('📷 Faturayı tara'),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _nameController,
               focusNode: _nameFocus,
               maxLength: 100,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Ad',
                 hintText: 'Netflix, Spotify, kira...',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                filled: _fieldHighlight(context, 'name') != null,
+                fillColor: _fieldHighlight(context, 'name'),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -439,11 +571,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               TextFormField(
                 controller: _websiteController,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Web sitesi',
                   hintText: 'ornek.com',
                   helperText: 'Logo bu siteden bulunur (isteğe bağlı)',
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
+                  filled: _fieldHighlight(context, 'website') != null,
+                  fillColor: _fieldHighlight(context, 'website'),
                 ),
                 onChanged: (_) => _websiteEdited = true,
               ),
@@ -468,9 +602,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                       controller: _amountController,
                       keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Tutar',
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
+                        filled: _fieldHighlight(context, 'amount') != null,
+                        fillColor: _fieldHighlight(context, 'amount'),
                       ),
                       validator: (value) {
                         final amount = _parseAmount(value ?? '');
@@ -484,10 +620,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      key: ValueKey('currency-$_currency'),
                       initialValue: _currency,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Para birimi',
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
+                        filled: _fieldHighlight(context, 'currency') != null,
+                        fillColor: _fieldHighlight(context, 'currency'),
                       ),
                       items: [
                         for (final c in _currencies)
@@ -511,10 +650,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              key: ValueKey('category-$_category'),
               initialValue: _category,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Kategori',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                filled: _fieldHighlight(context, 'category') != null,
+                fillColor: _fieldHighlight(context, 'category'),
               ),
               items: [
                 for (final c in _categories)
@@ -527,7 +669,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              tileColor: context.appColors.surfaceCard,
+              tileColor:
+                  _fieldHighlight(context, 'date') ??
+                  context.appColors.surfaceCard,
               title: const Text('Başlangıç tarihi'),
               subtitle: Text(formatDate(_startDate)),
               trailing: const Icon(Icons.calendar_today),
