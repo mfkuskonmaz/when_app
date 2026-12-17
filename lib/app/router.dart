@@ -7,6 +7,7 @@ import '../features/subscriptions/presentation/subscription_form_page.dart';
 import '../features/calendar/presentation/calendar_page.dart';
 import '../features/stats/presentation/stats_page.dart';
 import '../features/settings/presentation/settings_page.dart';
+import '../features/statement_import/presentation/statement_import_page.dart';
 import 'app_shell.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -57,6 +58,11 @@ final appRouter = GoRouter(
       builder: (context, state) => SubscriptionFormPage(
         subscription: state.extra as Subscription?,
       ),
+    ),
+    GoRoute(
+      path: '/statement-import',
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (context, state) => const StatementImportPage(),
     ),
   ],
 );

@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,6 +41,14 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Merhaba 👋'),
+        actions: [
+          IconButton(
+            key: const Key('import-statement-button'),
+            tooltip: 'Ekstreden bul',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => context.push('/statement-import'),
+          ),
+        ],
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -211,6 +220,12 @@ class _EmptyState extends StatelessWidget {
               'Sağ alttaki butonla ilk aboneliğini ekle.',
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/statement-import'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text("Ekstre PDF'inden toplu ekle"),
             ),
           ],
         ),
