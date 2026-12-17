@@ -31,14 +31,17 @@ String? _selectedCurrency;
         error: (error,stack) => Center(child: Text('Bir hata olustu: $error')),
       data: (all) {
         final active = all.where((s) => s.isActive).toList();
-        if (active.isEmpty) {
+        final currencies = active
+            .where((s) => !s.isVariableAmount)
+            .map((s) => s.currency)
+            .toSet()
+            .toList()
+          ..sort();
+        if (active.isEmpty || currencies.isEmpty) {
           return const Center(
             child: Text('Özet için önce bir abonelik ekle'),
           );
         }
-
-        final currencies = active.map((s) => s.currency).toSet().toList()
-          ..sort();
         final currency = currencies.contains(_selectedCurrency)
             ? _selectedCurrency!
             : currencies.first;
@@ -113,7 +116,8 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
       const SizedBox(height: 4),
       Text(
         '${summary.count} aktif abonelik'
-        '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}',
+        '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}'
+        '${summary.variableCount == 0 ? '' : ' · ${summary.variableCount} değişken'}',
         style: theme.textTheme.bodySmall,
       ),
       const SizedBox(height: 24),

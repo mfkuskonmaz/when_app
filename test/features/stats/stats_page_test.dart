@@ -89,4 +89,44 @@ void main() {
     expect(find.byType(PieChart), findsNothing);
     expect(find.textContaining('deneme sürecinde'), findsOneWidget);
   });
+
+  testWidgets('tüm abonelikler değişkense özet ekranı çökmez', (tester) async {
+    await pumpApp(tester, subs: [
+      Subscription(
+        id: 1,
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    ]);
+    await tester.tap(find.text('Özet'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Özet için önce bir abonelik ekle'), findsOneWidget);
+  });
+
+  testWidgets('değişken-yalnız para birimi seçenek olarak görünmez', (
+    tester,
+  ) async {
+    await pumpApp(tester, subs: [
+      _sub('Netflix'),
+      Subscription(
+        id: 2,
+        name: 'Bulut',
+        amount: 0,
+        currency: 'USD',
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    ]);
+    await tester.tap(find.text('Özet'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('USD'), findsNothing);
+  });
 }

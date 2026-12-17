@@ -39,6 +39,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     for (var day = 1; day <= daysInMonth; day++) {
       final date = DateTime(month.year, month.month, day);
       for (final s in _paymentsOn(all, date)) {
+        if (s.isVariableAmount) continue;
         totals[s.currency] = (totals[s.currency] ?? 0) + s.amount;
       }
     }

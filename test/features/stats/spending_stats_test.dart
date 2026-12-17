@@ -99,4 +99,26 @@ void main(){
     expect(result.trialCount, 1);
     expect(result.monthlyTotal, 30);
   });
+
+  test('değişken tutarlı kayıtlar toplama girmez ama ayrıca sayılır', () {
+    final variable = Subscription(
+      name: 'Elektrik',
+      amount: 0,
+      period: BillingPeriod.monthly,
+      startDate: DateTime(2026, 1, 1),
+      category: 'Fatura',
+      isVariableAmount: true,
+    );
+    final result = summarize([
+      sub(amount: 100, category: 'Müzik'),
+      variable,
+    ], 'TRY');
+
+    expect(result.monthlyTotal, 100);
+    expect(result.yearlyTotal, 1200);
+    expect(result.byCategory.containsKey('Fatura'), isFalse);
+    expect(result.byCategory['Müzik'], 100);
+    expect(result.count, 1);
+    expect(result.variableCount, 1);
+  });
 }

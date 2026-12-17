@@ -63,4 +63,24 @@ void main() {
     ], now);
     expect(s.trialCount, 1);
   });
+
+  test('yalnızca değişken kaydı olan para birimi toplamlarda görünmez', () {
+    final now = DateTime(2026, 12, 16);
+    final s = buildHomeSummary([
+      sub(name: 'Netflix', amount: 100, currency: 'TRY', start: DateTime(2026, 1, 25)),
+      Subscription(
+        name: 'Elektrik',
+        amount: 0,
+        currency: 'USD',
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 18),
+        isVariableAmount: true,
+      ),
+    ], now);
+
+    expect(s.monthlyTotals.keys.toList(), ['TRY']);
+    expect(s.monthlyTotals['TRY'], 100);
+    expect(s.activeCount, 2);
+    expect(s.nextInDays, 2);
+  });
 }

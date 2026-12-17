@@ -35,6 +35,7 @@ class SpendingSummary {
     required this.byCategory,
     required this.count,
     this.trialCount = 0,
+    this.variableCount = 0,
   });
 
   final double monthlyTotal;
@@ -46,10 +47,13 @@ class SpendingSummary {
 
   /// Denemesi süren, bu yüzden toplama girmeyen abonelik sayısı.
   final int trialCount;
+
+  /// Tutarı değişken olduğu için toplama girmeyen aktif abonelik sayısı.
+  final int variableCount;
 }
 
 /// Sadece aktif ve seçili para birimindeki abonelikleri özetler.
-/// Denemesi süren abonelikler henüz ödeme yapmadığı için toplama girmez.
+/// Denemesi süren ve değişken tutarlı abonelikler toplama girmez.
 SpendingSummary summarize(
   List<Subscription> all,
   String currency, {
@@ -58,8 +62,10 @@ SpendingSummary summarize(
   final today = now ?? DateTime.now();
   final candidates =
       all.where((s) => s.isActive && s.currency == currency).toList();
+  final variableCount = candidates.where((s) => s.isVariableAmount).length;
+  final fixed = candidates.where((s) => !s.isVariableAmount).toList();
   final items =
-      candidates.where((s) => trialDaysLeft(s, today) == null).toList();
+      fixed.where((s) => trialDaysLeft(s, today) == null).toList();
 
   var monthly = 0.0;
   var yearly = 0.0;
@@ -77,6 +83,7 @@ SpendingSummary summarize(
     yearlyTotal: yearly,
     byCategory: byCategory,
     count: items.length,
-    trialCount: candidates.length - items.length,
+    trialCount: fixed.length - items.length,
+    variableCount: variableCount,
   );
 }

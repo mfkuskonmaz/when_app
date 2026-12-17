@@ -26,7 +26,12 @@ class HomeSummary {
 
 HomeSummary buildHomeSummary(List<Subscription> all, DateTime now) {
   final active = all.where((s) => s.isActive).toList();
-  final currencies = active.map((s) => s.currency).toSet().toList()..sort();
+  final currencies = active
+      .where((s) => !s.isVariableAmount)
+      .map((s) => s.currency)
+      .toSet()
+      .toList()
+    ..sort();
   DateTime? nearest;
   for (final s in active) {
     final next = nextPaymentDate(
