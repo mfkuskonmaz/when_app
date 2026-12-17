@@ -12,6 +12,7 @@ import 'package:when_app/features/logos/data/logo_providers.dart';
 import 'package:when_app/features/notifications/data/notification_providers.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
+import 'package:when_app/features/subscriptions/domain/price_change.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 class _FakeNotificationService extends NotificationService {
@@ -32,6 +33,7 @@ class _FakeLogoFetcher implements LogoFetcher {
 Future<void> pumpApp(
   WidgetTester tester, {
   List<Subscription> subs = const [],
+  List<PriceChange> priceChanges = const [],
   Brightness platformBrightness = Brightness.light,
   List overrides = const [],
 }) async {
@@ -46,6 +48,7 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         subscriptionsProvider.overrideWith((ref) => Stream.value(subs)),
+        priceChangesProvider.overrideWith((ref) => Stream.value(priceChanges)),
         logoFetcherProvider.overrideWithValue(_FakeLogoFetcher()),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),

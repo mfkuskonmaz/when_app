@@ -4,12 +4,15 @@ import 'package:drift/drift.dart';      /* SubscriptionRow: Drift’in ürettiğ
 
 import '../../../core/database/app_database.dart';
 import '../domain/icon_source.dart';
+import '../domain/price_change.dart';
 import '../domain/subscription.dart';
 
 class SubscriptionRepository {
-  SubscriptionRepository(this._db);
+  SubscriptionRepository(this._db, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
+  final DateTime Function() _clock;
 
   Stream<List<Subscription>> watchAll() {
     final query = _db.select(_db.subscriptions)
@@ -23,13 +26,59 @@ class SubscriptionRepository {
 
   /// Görsel sütunlarını yazmaz: form açıkken arka planda indirilen logo
   /// ezilmesin. Görsel değişiklikleri [setIcon] ile yapılır.
+  /// Sabit tutarlı bir aboneliğin tutarı aynı para biriminde değişirse eski
+  /// ve yeni fiyat tarihiyle birlikte fiyat geçmişine yazılır.
   Future<void> update(Subscription s) {
-    return (_db.update(_db.subscriptions)..where((t) => t.id.equals(s.id!)))
-        .write(
-          _toCompanion(s).copyWith(
-            iconPath: const Value.absent(),
-            iconSource: const Value.absent(),
-          ),
+    return _db.transaction(() async {
+      final old = await (_db.select(_db.subscriptions)
+            ..where((t) => t.id.equals(s.id!)))
+          .getSingleOrNull();
+
+      await (_db.update(_db.subscriptions)..where((t) => t.id.equals(s.id!)))
+          .write(
+            _toCompanion(s).copyWith(
+              iconPath: const Value.absent(),
+              iconSource: const Value.absent(),
+            ),
+          );
+
+      if (old != null &&
+          !old.isVariableAmount &&
+          !s.isVariableAmount &&
+          old.currency == s.currency &&
+          old.amount > 0 &&
+          s.amount > 0 &&
+          (s.amount - old.amount).abs() > 0.005) {
+        await _db.into(_db.priceChanges).insert(
+              PriceChangesCompanion.insert(
+                subscriptionId: s.id!,
+                oldAmount: old.amount,
+                newAmount: s.amount,
+                currency: s.currency,
+                changedAt: _clock(),
+              ),
+            );
+      }
+    });
+  }
+
+  /// Tüm aboneliklerin fiyat değişikliklerini eskiden yeniye sıralı izler.
+  Stream<List<PriceChange>> watchPriceChanges() {
+    final query = _db.select(_db.priceChanges)
+      ..orderBy([(t) => OrderingTerm.asc(t.changedAt)]);
+    return query.watch().map(
+          (rows) => rows
+              .map(
+                (r) => PriceChange(
+                  id: r.id,
+                  subscriptionId: r.subscriptionId,
+                  oldAmount: r.oldAmount,
+                  newAmount: r.newAmount,
+                  currency: r.currency,
+                  changedAt: r.changedAt,
+                ),
+              )
+              .toList(),
         );
   }
 
@@ -60,7 +109,12 @@ class SubscriptionRepository {
   }
 
   Future<void> delete(int id) {
-    return (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
+    return _db.transaction(() async {
+      await (_db.delete(_db.priceChanges)
+            ..where((t) => t.subscriptionId.equals(id)))
+          .go();
+      await (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   Subscription _toDomain(SubscriptionRow r) {

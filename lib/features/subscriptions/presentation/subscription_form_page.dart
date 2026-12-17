@@ -21,6 +21,7 @@ import '../data/providers.dart';
 import '../data/subscription_repository.dart';
 import '../domain/billing_period.dart';
 import '../domain/icon_source.dart';
+import '../domain/price_change.dart';
 import '../domain/subscription.dart';
 import '../../notifications/data/notification_providers.dart';
 
@@ -711,6 +712,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
+              _PriceHistory(subscriptionId: widget.subscription!.id),
             ],
 
             const SizedBox(height: 24),
@@ -725,3 +727,60 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   }
 }
 
+
+
+/// Düzenleme ekranında aboneliğin geçmiş fiyat değişikliklerini listeler.
+class _PriceHistory extends ConsumerWidget {
+  const _PriceHistory({required this.subscriptionId});
+
+  final int? subscriptionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(priceChangesProvider).asData?.value ?? const [];
+    final changes = sortedChanges(
+      all.where((c) => c.subscriptionId == subscriptionId).toList(),
+    ).reversed.toList();
+    if (changes.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('price-history'),
+      padding: const EdgeInsets.only(top: 16),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Fiyat geçmişi', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final c in changes)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${formatDate(c.changedAt)}  ·  '
+                        '${formatMoney(c.oldAmount, c.currency)} → '
+                        '${formatMoney(c.newAmount, c.currency)}',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(
+                      percentChangeLabel(c.percent),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: c.isIncrease
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

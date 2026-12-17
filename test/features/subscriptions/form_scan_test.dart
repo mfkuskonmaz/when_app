@@ -66,6 +66,7 @@ Future<SubscriptionRepository> _pumpScanForm(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         databaseProvider.overrideWithValue(db),
+        priceChangesProvider.overrideWith((ref) => Stream.value(const [])),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
         ),

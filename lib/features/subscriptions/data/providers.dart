@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../domain/price_change.dart';
 import '../domain/subscription.dart';
 import 'subscription_repository.dart';
 
@@ -17,6 +18,11 @@ final subscriptionRepositoryProvider = Provider<SubscriptionRepository>((ref) {
 // Kullanıcının arayüzde (ekranda) abone listesini anlık olarak görebilmesini sağlayan en kritik köprüdür.
 final subscriptionsProvider = StreamProvider<List<Subscription>>((ref) {
   return ref.watch(subscriptionRepositoryProvider).watchAll();
+});
+
+// Tüm aboneliklerin fiyat değişiklikleri (zam geçmişi).
+final priceChangesProvider = StreamProvider<List<PriceChange>>((ref) {
+  return ref.watch(subscriptionRepositoryProvider).watchPriceChanges();
 });
 
 /* Veritabanı tek bir merkezden güvenle başlatıldı (databaseProvider).

@@ -116,6 +116,7 @@ Future<FormEnv> pumpForm(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         databaseProvider.overrideWithValue(db),
+        priceChangesProvider.overrideWith((ref) => Stream.value(const [])),
         if (failingAdd)
           subscriptionRepositoryProvider.overrideWithValue(
             _FailingAddRepository(db),

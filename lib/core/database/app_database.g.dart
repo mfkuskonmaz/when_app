@@ -770,15 +770,430 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   }
 }
 
+class $PriceChangesTable extends PriceChanges
+    with TableInfo<$PriceChangesTable, PriceChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PriceChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _subscriptionIdMeta = const VerificationMeta(
+    'subscriptionId',
+  );
+  @override
+  late final GeneratedColumn<int> subscriptionId = GeneratedColumn<int>(
+    'subscription_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oldAmountMeta = const VerificationMeta(
+    'oldAmount',
+  );
+  @override
+  late final GeneratedColumn<double> oldAmount = GeneratedColumn<double>(
+    'old_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newAmountMeta = const VerificationMeta(
+    'newAmount',
+  );
+  @override
+  late final GeneratedColumn<double> newAmount = GeneratedColumn<double>(
+    'new_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> changedAt = GeneratedColumn<DateTime>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    subscriptionId,
+    oldAmount,
+    newAmount,
+    currency,
+    changedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'price_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('subscription_id')) {
+      context.handle(
+        _subscriptionIdMeta,
+        subscriptionId.isAcceptableOrUnknown(
+          data['subscription_id']!,
+          _subscriptionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_subscriptionIdMeta);
+    }
+    if (data.containsKey('old_amount')) {
+      context.handle(
+        _oldAmountMeta,
+        oldAmount.isAcceptableOrUnknown(data['old_amount']!, _oldAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_oldAmountMeta);
+    }
+    if (data.containsKey('new_amount')) {
+      context.handle(
+        _newAmountMeta,
+        newAmount.isAcceptableOrUnknown(data['new_amount']!, _newAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_newAmountMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceChangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      subscriptionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subscription_id'],
+      )!,
+      oldAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}old_amount'],
+      )!,
+      newAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}new_amount'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}changed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PriceChangesTable createAlias(String alias) {
+    return $PriceChangesTable(attachedDatabase, alias);
+  }
+}
+
+class PriceChangeRow extends DataClass implements Insertable<PriceChangeRow> {
+  final int id;
+  final int subscriptionId;
+  final double oldAmount;
+  final double newAmount;
+  final String currency;
+  final DateTime changedAt;
+  const PriceChangeRow({
+    required this.id,
+    required this.subscriptionId,
+    required this.oldAmount,
+    required this.newAmount,
+    required this.currency,
+    required this.changedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['subscription_id'] = Variable<int>(subscriptionId);
+    map['old_amount'] = Variable<double>(oldAmount);
+    map['new_amount'] = Variable<double>(newAmount);
+    map['currency'] = Variable<String>(currency);
+    map['changed_at'] = Variable<DateTime>(changedAt);
+    return map;
+  }
+
+  PriceChangesCompanion toCompanion(bool nullToAbsent) {
+    return PriceChangesCompanion(
+      id: Value(id),
+      subscriptionId: Value(subscriptionId),
+      oldAmount: Value(oldAmount),
+      newAmount: Value(newAmount),
+      currency: Value(currency),
+      changedAt: Value(changedAt),
+    );
+  }
+
+  factory PriceChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceChangeRow(
+      id: serializer.fromJson<int>(json['id']),
+      subscriptionId: serializer.fromJson<int>(json['subscriptionId']),
+      oldAmount: serializer.fromJson<double>(json['oldAmount']),
+      newAmount: serializer.fromJson<double>(json['newAmount']),
+      currency: serializer.fromJson<String>(json['currency']),
+      changedAt: serializer.fromJson<DateTime>(json['changedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'subscriptionId': serializer.toJson<int>(subscriptionId),
+      'oldAmount': serializer.toJson<double>(oldAmount),
+      'newAmount': serializer.toJson<double>(newAmount),
+      'currency': serializer.toJson<String>(currency),
+      'changedAt': serializer.toJson<DateTime>(changedAt),
+    };
+  }
+
+  PriceChangeRow copyWith({
+    int? id,
+    int? subscriptionId,
+    double? oldAmount,
+    double? newAmount,
+    String? currency,
+    DateTime? changedAt,
+  }) => PriceChangeRow(
+    id: id ?? this.id,
+    subscriptionId: subscriptionId ?? this.subscriptionId,
+    oldAmount: oldAmount ?? this.oldAmount,
+    newAmount: newAmount ?? this.newAmount,
+    currency: currency ?? this.currency,
+    changedAt: changedAt ?? this.changedAt,
+  );
+  PriceChangeRow copyWithCompanion(PriceChangesCompanion data) {
+    return PriceChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      subscriptionId: data.subscriptionId.present
+          ? data.subscriptionId.value
+          : this.subscriptionId,
+      oldAmount: data.oldAmount.present ? data.oldAmount.value : this.oldAmount,
+      newAmount: data.newAmount.present ? data.newAmount.value : this.newAmount,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceChangeRow(')
+          ..write('id: $id, ')
+          ..write('subscriptionId: $subscriptionId, ')
+          ..write('oldAmount: $oldAmount, ')
+          ..write('newAmount: $newAmount, ')
+          ..write('currency: $currency, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    subscriptionId,
+    oldAmount,
+    newAmount,
+    currency,
+    changedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceChangeRow &&
+          other.id == this.id &&
+          other.subscriptionId == this.subscriptionId &&
+          other.oldAmount == this.oldAmount &&
+          other.newAmount == this.newAmount &&
+          other.currency == this.currency &&
+          other.changedAt == this.changedAt);
+}
+
+class PriceChangesCompanion extends UpdateCompanion<PriceChangeRow> {
+  final Value<int> id;
+  final Value<int> subscriptionId;
+  final Value<double> oldAmount;
+  final Value<double> newAmount;
+  final Value<String> currency;
+  final Value<DateTime> changedAt;
+  const PriceChangesCompanion({
+    this.id = const Value.absent(),
+    this.subscriptionId = const Value.absent(),
+    this.oldAmount = const Value.absent(),
+    this.newAmount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.changedAt = const Value.absent(),
+  });
+  PriceChangesCompanion.insert({
+    this.id = const Value.absent(),
+    required int subscriptionId,
+    required double oldAmount,
+    required double newAmount,
+    required String currency,
+    required DateTime changedAt,
+  }) : subscriptionId = Value(subscriptionId),
+       oldAmount = Value(oldAmount),
+       newAmount = Value(newAmount),
+       currency = Value(currency),
+       changedAt = Value(changedAt);
+  static Insertable<PriceChangeRow> custom({
+    Expression<int>? id,
+    Expression<int>? subscriptionId,
+    Expression<double>? oldAmount,
+    Expression<double>? newAmount,
+    Expression<String>? currency,
+    Expression<DateTime>? changedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (subscriptionId != null) 'subscription_id': subscriptionId,
+      if (oldAmount != null) 'old_amount': oldAmount,
+      if (newAmount != null) 'new_amount': newAmount,
+      if (currency != null) 'currency': currency,
+      if (changedAt != null) 'changed_at': changedAt,
+    });
+  }
+
+  PriceChangesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? subscriptionId,
+    Value<double>? oldAmount,
+    Value<double>? newAmount,
+    Value<String>? currency,
+    Value<DateTime>? changedAt,
+  }) {
+    return PriceChangesCompanion(
+      id: id ?? this.id,
+      subscriptionId: subscriptionId ?? this.subscriptionId,
+      oldAmount: oldAmount ?? this.oldAmount,
+      newAmount: newAmount ?? this.newAmount,
+      currency: currency ?? this.currency,
+      changedAt: changedAt ?? this.changedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (subscriptionId.present) {
+      map['subscription_id'] = Variable<int>(subscriptionId.value);
+    }
+    if (oldAmount.present) {
+      map['old_amount'] = Variable<double>(oldAmount.value);
+    }
+    if (newAmount.present) {
+      map['new_amount'] = Variable<double>(newAmount.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<DateTime>(changedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('subscriptionId: $subscriptionId, ')
+          ..write('oldAmount: $oldAmount, ')
+          ..write('newAmount: $newAmount, ')
+          ..write('currency: $currency, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
+  late final $PriceChangesTable priceChanges = $PriceChangesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [subscriptions];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    subscriptions,
+    priceChanges,
+  ];
 }
 
 typedef $$SubscriptionsTableCreateCompanionBuilder =
@@ -1145,10 +1560,236 @@ typedef $$SubscriptionsTableProcessedTableManager =
       SubscriptionRow,
       PrefetchHooks Function()
     >;
+typedef $$PriceChangesTableCreateCompanionBuilder =
+    PriceChangesCompanion Function({
+      Value<int> id,
+      required int subscriptionId,
+      required double oldAmount,
+      required double newAmount,
+      required String currency,
+      required DateTime changedAt,
+    });
+typedef $$PriceChangesTableUpdateCompanionBuilder =
+    PriceChangesCompanion Function({
+      Value<int> id,
+      Value<int> subscriptionId,
+      Value<double> oldAmount,
+      Value<double> newAmount,
+      Value<String> currency,
+      Value<DateTime> changedAt,
+    });
+
+class $$PriceChangesTableFilterComposer
+    extends Composer<_$AppDatabase, $PriceChangesTable> {
+  $$PriceChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get subscriptionId => $composableBuilder(
+    column: $table.subscriptionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get oldAmount => $composableBuilder(
+    column: $table.oldAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get newAmount => $composableBuilder(
+    column: $table.newAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PriceChangesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PriceChangesTable> {
+  $$PriceChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subscriptionId => $composableBuilder(
+    column: $table.subscriptionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get oldAmount => $composableBuilder(
+    column: $table.oldAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get newAmount => $composableBuilder(
+    column: $table.newAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PriceChangesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PriceChangesTable> {
+  $$PriceChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get subscriptionId => $composableBuilder(
+    column: $table.subscriptionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get oldAmount =>
+      $composableBuilder(column: $table.oldAmount, builder: (column) => column);
+
+  GeneratedColumn<double> get newAmount =>
+      $composableBuilder(column: $table.newAmount, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+}
+
+class $$PriceChangesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PriceChangesTable,
+          PriceChangeRow,
+          $$PriceChangesTableFilterComposer,
+          $$PriceChangesTableOrderingComposer,
+          $$PriceChangesTableAnnotationComposer,
+          $$PriceChangesTableCreateCompanionBuilder,
+          $$PriceChangesTableUpdateCompanionBuilder,
+          (
+            PriceChangeRow,
+            BaseReferences<_$AppDatabase, $PriceChangesTable, PriceChangeRow>,
+          ),
+          PriceChangeRow,
+          PrefetchHooks Function()
+        > {
+  $$PriceChangesTableTableManager(_$AppDatabase db, $PriceChangesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PriceChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PriceChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PriceChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> subscriptionId = const Value.absent(),
+                Value<double> oldAmount = const Value.absent(),
+                Value<double> newAmount = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<DateTime> changedAt = const Value.absent(),
+              }) => PriceChangesCompanion(
+                id: id,
+                subscriptionId: subscriptionId,
+                oldAmount: oldAmount,
+                newAmount: newAmount,
+                currency: currency,
+                changedAt: changedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int subscriptionId,
+                required double oldAmount,
+                required double newAmount,
+                required String currency,
+                required DateTime changedAt,
+              }) => PriceChangesCompanion.insert(
+                id: id,
+                subscriptionId: subscriptionId,
+                oldAmount: oldAmount,
+                newAmount: newAmount,
+                currency: currency,
+                changedAt: changedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PriceChangesTable, PriceChangeRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PriceChangesTable,
+                    PriceChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PriceChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PriceChangesTable,
+      PriceChangeRow,
+      $$PriceChangesTableFilterComposer,
+      $$PriceChangesTableOrderingComposer,
+      $$PriceChangesTableAnnotationComposer,
+      $$PriceChangesTableCreateCompanionBuilder,
+      $$PriceChangesTableUpdateCompanionBuilder,
+      (
+        PriceChangeRow,
+        BaseReferences<_$AppDatabase, $PriceChangesTable, PriceChangeRow>,
+      ),
+      PriceChangeRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$SubscriptionsTableTableManager get subscriptions =>
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
+  $$PriceChangesTableTableManager get priceChanges =>
+      $$PriceChangesTableTableManager(_db, _db.priceChanges);
 }

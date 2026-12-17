@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/subscriptions/data/price_changes_table.dart';
 import '../../features/subscriptions/data/subscriptions_table.dart';
 import '../../features/subscriptions/domain/billing_period.dart';
 import '../../features/subscriptions/domain/icon_source.dart';
@@ -10,13 +11,13 @@ Subscriptions tablosunu sisteme tanıtarak, Dart programlama dili üzerinden gü
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Subscriptions])
+@DriftDatabase(tables: [Subscriptions, PriceChanges])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'whenapp'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +35,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.addColumn(subscriptions, subscriptions.isVariableAmount);
+      }
+      if (from < 5) {
+        await m.createTable(priceChanges);
       }
     },
   );

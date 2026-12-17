@@ -15,6 +15,7 @@ import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
 import 'package:when_app/features/subscriptions/data/subscription_repository.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
+import 'package:when_app/features/subscriptions/domain/price_change.dart';
 import 'package:when_app/features/subscriptions/domain/subscription.dart';
 import 'package:when_app/features/subscriptions/presentation/subscription_form_page.dart';
 import 'package:when_app/features/subscriptions/presentation/widgets/subscription_card.dart';
@@ -29,6 +30,7 @@ class _FakeNotificationService extends NotificationService {
 Future<SubscriptionRepository> _pumpStandaloneForm(
   WidgetTester tester, {
   Subscription? existing,
+  List<PriceChange> priceChanges = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1;
@@ -67,6 +69,7 @@ Future<SubscriptionRepository> _pumpStandaloneForm(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         databaseProvider.overrideWithValue(db),
+        priceChangesProvider.overrideWith((ref) => Stream.value(priceChanges)),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
         ),
@@ -220,5 +223,53 @@ void main() {
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     expect(find.text('Geçerli bir tutar gir'), findsOneWidget);
+  });
+
+  testWidgets('düzenlemede tutar değişince fiyat geçmişine yazılır', (
+    tester,
+  ) async {
+    final repo = await _pumpStandaloneForm(
+      tester,
+      existing: Subscription(
+        name: 'Spotify',
+        amount: 100,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Müzik',
+      ),
+    );
+    await tester.enterText(find.byKey(const Key('amount-field')), '140');
+    await _tapSaveAndWait(tester, 'Kaydet');
+
+    final changes = (await tester.runAsync(() => repo.watchPriceChanges().first))!;
+    expect(changes, hasLength(1));
+    expect(changes.single.oldAmount, 100);
+    expect(changes.single.newAmount, 140);
+  });
+
+  testWidgets('düzenleme ekranı fiyat geçmişini listeler, yeni kayıtta görünmez', (
+    tester,
+  ) async {
+    await _pumpStandaloneForm(
+      tester,
+      existing: Subscription(
+        name: 'Spotify',
+        amount: 140,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+      ),
+      priceChanges: [
+        PriceChange(
+          subscriptionId: 1,
+          oldAmount: 100,
+          newAmount: 140,
+          currency: 'TRY',
+          changedAt: DateTime(2026, 6, 1),
+        ),
+      ],
+    );
+    expect(find.byKey(const Key('price-history')), findsOneWidget);
+    expect(find.text('Fiyat geçmişi'), findsOneWidget);
+    expect(find.text('↑ %40'), findsOneWidget);
   });
 }

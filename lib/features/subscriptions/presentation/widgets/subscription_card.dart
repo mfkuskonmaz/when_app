@@ -10,6 +10,7 @@ import '../../../../core/widgets/pressable_scale.dart';
 import '../../../logos/data/logo_providers.dart';
 import '../../../logos/presentation/subscription_avatar.dart';
 import '../../data/providers.dart';
+import '../../domain/price_change.dart';
 import '../../domain/subscription.dart';
 import '../../domain/trial.dart';
 
@@ -49,6 +50,14 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final trial = trialDaysLeft(s, ref.watch(todayProvider));
+    final today = ref.watch(todayProvider);
+    final changes = sortedChanges(
+      (ref.watch(priceChangesProvider).asData?.value ?? const <PriceChange>[])
+          .where((c) => c.subscriptionId == s.id)
+          .toList(),
+      since: today.subtract(const Duration(days: 365)),
+    );
+    final lastChange = changes.isEmpty ? null : changes.last;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -132,6 +141,23 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                                   trialLabel(trial),
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.tertiary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              if (lastChange != null && !s.isVariableAmount)
+                                Text(
+                                  '${lastChange.isIncrease ? 'Zamlandı' : 'Fiyat düştü'}: '
+                                  '${formatMoney(lastChange.oldAmount, lastChange.currency)}'
+                                  ' → '
+                                  '${formatMoney(lastChange.newAmount, lastChange.currency)} '
+                                  '(${percentChangeLabel(lastChange.percent)})',
+                                  key: const Key('price-change-note'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: lastChange.isIncrease
+                                        ? theme.colorScheme.error
+                                        : theme.colorScheme.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

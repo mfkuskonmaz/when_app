@@ -10,6 +10,13 @@ String formatMoney(double amount, String currency) {
 String amountLabel(Subscription s) =>
     s.isVariableAmount ? 'Tutar değişken' : formatMoney(s.amount, s.currency);
 
+/// Yüzde değişimi okunur yazar: "↑ %15" (zam) ya da "↓ %8" (indirim).
+String percentChangeLabel(double percent) {
+  final rounded = percent.abs().round();
+  final text = rounded == 0 ? '<%1' : '%$rounded';
+  return percent > 0 ? '↑ $text' : '↓ $text';
+}
+
 String formatDate(DateTime date) {
   return DateFormat('d MMM y', 'tr_TR').format(date);
 }

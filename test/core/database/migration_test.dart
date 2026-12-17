@@ -84,4 +84,44 @@ CREATE TABLE subscriptions (
     expect(s.isVariableAmount, isFalse);
     await db.close();
   });
+
+  test('v4 veritabanı v5e yükselir, fiyat geçmişi tablosu oluşur', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+CREATE TABLE subscriptions (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL CHECK(LENGTH(name) BETWEEN 1 AND 100),
+  amount REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'TRY',
+  period TEXT NOT NULL,
+  start_date INTEGER NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Diğer',
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  trial_end_date INTEGER NULL,
+  icon_path TEXT NULL,
+  icon_source TEXT NULL,
+  website TEXT NULL,
+  is_variable_amount INTEGER NOT NULL DEFAULT 0 CHECK (is_variable_amount IN (0, 1))
+)''');
+          raw.execute(
+            "INSERT INTO subscriptions (name, amount, currency, period, start_date, category, is_active, is_variable_amount) "
+            "VALUES ('Spotify', 59.99, 'TRY', 'monthly', 1767139200, 'Müzik', 1, 0)",
+          );
+          raw.execute('PRAGMA user_version = 4');
+        },
+      ),
+    );
+    final repo = SubscriptionRepository(db);
+    final saved = (await repo.watchAll().first).single;
+    expect(saved.name, 'Spotify');
+    expect(await repo.watchPriceChanges().first, isEmpty);
+
+    await repo.update(saved.copyWith(amount: 79.99));
+    final changes = await repo.watchPriceChanges().first;
+    expect(changes.single.oldAmount, 59.99);
+    expect(changes.single.newAmount, 79.99);
+    await db.close();
+  });
 }
