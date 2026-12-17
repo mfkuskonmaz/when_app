@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/time/today_provider.dart';
 import '../features/logos/data/logo_providers.dart';
 import '../features/notifications/data/notification_providers.dart';
+import '../features/security/presentation/app_lock_gate.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -49,7 +50,9 @@ class _WhenAppState extends ConsumerState<WhenApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
         // ignore: deprecated_member_use
-        return MaterialUiCompatibilityBridge(child: child!);
+        return MaterialUiCompatibilityBridge(
+          child: AppLockGate(child: child!),
+        );
       },
     );
   }

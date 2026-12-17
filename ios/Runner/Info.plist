@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Faturanın fotoğrafını çekmek için kamera kullanılır.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Abonelik bilgilerini korumak için Face ID kullanılır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fatura görselini seçmek için fotoğraf galerisine erişilir.</string>
 	<key>UIApplicationSceneManifest</key>

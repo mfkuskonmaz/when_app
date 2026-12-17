@@ -10,6 +10,7 @@ import 'package:when_app/core/notifications/notification_service.dart';
 import 'package:when_app/features/logos/data/logo_fetcher.dart';
 import 'package:when_app/features/logos/data/logo_providers.dart';
 import 'package:when_app/features/notifications/data/notification_providers.dart';
+import 'package:when_app/features/security/data/biometric_auth_service.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
 import 'package:when_app/features/subscriptions/domain/price_change.dart';
@@ -29,17 +30,29 @@ class _FakeLogoFetcher implements LogoFetcher {
   Future<Uint8List?> fetch(String domain) async => null;
 }
 
+class _DefaultBiometricAuthService implements BiometricAuthService {
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<bool> authenticate({required String reason}) async => true;
+}
+
 /// Uygulamayı test override'ları ile açar ve oturumu bekler.
 Future<void> pumpApp(
   WidgetTester tester, {
   List<Subscription> subs = const [],
   List<PriceChange> priceChanges = const [],
   Brightness platformBrightness = Brightness.light,
+  bool biometricLock = false,
+  BiometricAuthService? biometricAuth,
   List overrides = const [],
 }) async {
   tester.platformDispatcher.platformBrightnessTestValue = platformBrightness;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({
+    if (biometricLock) 'biometric_lock': true,
+  });
   final prefs = await SharedPreferences.getInstance();
   // Router global olduğu için testler arasında konum sıfırlanır.
   appRouter.go('/');
@@ -52,6 +65,9 @@ Future<void> pumpApp(
         logoFetcherProvider.overrideWithValue(_FakeLogoFetcher()),
         notificationServiceProvider.overrideWithValue(
           _FakeNotificationService(),
+        ),
+        biometricAuthServiceProvider.overrideWithValue(
+          biometricAuth ?? _DefaultBiometricAuthService(),
         ),
         ...overrides,
       ],

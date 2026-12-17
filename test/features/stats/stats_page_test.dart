@@ -62,13 +62,16 @@ void main() {
   });
 
   testWidgets('ayarlar bölümleri kart içinde gruplanır', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pumpApp(tester);
     await tester.tap(find.text('Ayarlar'));
     await tester.pumpAndSettle();
-    for (final t in ['Bildirimler', 'Logolar', 'Geliştirici']) {
+    for (final t in ['Bildirimler', 'Logolar', 'Güvenlik', 'Geliştirici']) {
       expect(find.text(t), findsOneWidget);
     }
-    expect(find.byType(AppCard), findsNWidgets(3));
+    expect(find.byType(AppCard), findsNWidgets(4));
   });
 
   testWidgets('tüm abonelikler denemedeyse boş grafik yerine açıklama görünür',

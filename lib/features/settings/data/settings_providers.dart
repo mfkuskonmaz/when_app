@@ -42,3 +42,20 @@ class LogoLookupNotifier extends Notifier<bool?> {
 final logoLookupProvider = NotifierProvider<LogoLookupNotifier, bool?>(
   LogoLookupNotifier.new,
 );
+
+// Uygulama açılışında ve arka plandan dönüşte biyometrik/ekran kilidi ister.
+class BiometricLockNotifier extends Notifier<bool> {
+  static const _key = 'biometric_lock';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? false;
+
+  Future<void> set(bool enabled) async {
+    state = enabled;
+    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  }
+}
+
+final biometricLockProvider = NotifierProvider<BiometricLockNotifier, bool>(
+  BiometricLockNotifier.new,
+);

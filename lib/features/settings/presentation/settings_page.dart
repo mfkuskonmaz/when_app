@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../notifications/data/notification_providers.dart';
+import '../../security/data/biometric_auth_service.dart';
 import '../data/settings_providers.dart';
 import '../../../core/widgets/app_card.dart';
 
@@ -14,6 +15,7 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(reminderDaysProvider);
     final logoLookup = ref.watch(logoLookupProvider);
+    final biometricLock = ref.watch(biometricLockProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -65,6 +67,21 @@ class SettingsPage extends ConsumerWidget {
               onChanged: (v) => ref.read(logoLookupProvider.notifier).set(v),
             ),
           ),
+          const SizedBox(height: 24),
+          _SectionTitle('Güvenlik'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: SwitchListTile(
+              key: const Key('biometric-lock-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Biyometrik kilit'),
+              subtitle: const Text(
+                'Uygulamayı parmak izi, yüz tanıma veya ekran kilidiyle koru',
+              ),
+              value: biometricLock,
+              onChanged: (v) => _toggleBiometricLock(context, ref, v),
+            ),
+          ),
           if (kDebugMode) ...[
             const SizedBox(height: 24),
             _SectionTitle('Geliştirici'),
@@ -87,6 +104,45 @@ class SettingsPage extends ConsumerWidget {
   }
 
   static String _label(int days) => days == 0 ? 'Aynı gün' : '$days gün';
+
+  static Future<void> _toggleBiometricLock(
+    BuildContext context,
+    WidgetRef ref,
+    bool enable,
+  ) async {
+    final auth = ref.read(biometricAuthServiceProvider);
+    if (enable) {
+      final supported = await auth.isAvailable();
+      if (!supported) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Bu cihazda biyometrik kilit veya ekran kilidi bulunamadı.',
+                ),
+              ),
+            );
+        }
+        return;
+      }
+    }
+    ref.read(biometricPromptActiveProvider.notifier).set(true);
+    final bool verified;
+    try {
+      verified = await auth.authenticate(
+        reason: enable
+            ? 'Biyometrik kilidi açmak için doğrula'
+            : 'Biyometrik kilidi kapatmak için doğrula',
+      );
+    } finally {
+      ref.read(biometricPromptActiveProvider.notifier).set(false);
+    }
+    if (verified) {
+      await ref.read(biometricLockProvider.notifier).set(enable);
+    }
+  }
 }
 
 class _SectionTitle extends StatelessWidget {
