@@ -16,7 +16,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'whenapp'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -31,6 +31,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(subscriptions, subscriptions.iconPath);
         await m.addColumn(subscriptions, subscriptions.iconSource);
         await m.addColumn(subscriptions, subscriptions.website);
+      }
+      if (from < 4) {
+        await m.addColumn(subscriptions, subscriptions.isVariableAmount);
       }
     },
   );

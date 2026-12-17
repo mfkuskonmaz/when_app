@@ -77,6 +77,7 @@ class SubscriptionRepository {
       iconPath: r.iconPath,
       iconSource: r.iconSource,
       website: r.website,
+      isVariableAmount: r.isVariableAmount,
     );
   }
 
@@ -93,6 +94,7 @@ class SubscriptionRepository {
       iconPath: Value(s.iconPath),
       iconSource: Value(s.iconSource),
       website: Value(s.website),
+      isVariableAmount: Value(s.isVariableAmount),
     );
   }
 }

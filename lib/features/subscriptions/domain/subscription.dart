@@ -15,6 +15,7 @@ class Subscription {
     this.iconPath,
     this.iconSource,
     this.website,
+    this.isVariableAmount = false,
   });
 
   final int? id;
@@ -36,6 +37,9 @@ class Subscription {
   /// Logo aramak için kullanılan site adresi.
   final String? website;
 
+  /// Tutarı her ay değişen fatura; tutar 0 saklanır ve toplamlara girmez.
+  final bool isVariableAmount;
+
   Subscription copyWith({
     int? id,
     String? name,
@@ -52,6 +56,7 @@ class Subscription {
     String? website,
     bool clearIcon = false,
     bool clearWebsite = false,
+    bool? isVariableAmount,
   }) {
     return Subscription(
       id: id ?? this.id,
@@ -67,6 +72,7 @@ class Subscription {
       iconPath: clearIcon ? null : (iconPath ?? this.iconPath),
       iconSource: clearIcon ? null : (iconSource ?? this.iconSource),
       website: clearWebsite ? null : (website ?? this.website),
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
     );
   }
 
@@ -86,6 +92,7 @@ class Subscription {
       iconPath: map['iconPath'] as String?,
       iconSource: source == null ? null : IconSource.values.byName(source),
       website: map['website'] as String?,
+      isVariableAmount: (map['isVariableAmount'] as int? ?? 0) == 1,
     );
   }
 
@@ -103,6 +110,7 @@ class Subscription {
       'iconPath': iconPath,
       'iconSource': iconSource?.name,
       'website': website,
+      'isVariableAmount': isVariableAmount ? 1 : 0,
     };
   }
 }

@@ -145,6 +145,21 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isVariableAmountMeta = const VerificationMeta(
+    'isVariableAmount',
+  );
+  @override
+  late final GeneratedColumn<bool> isVariableAmount = GeneratedColumn<bool>(
+    'is_variable_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_variable_amount" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -159,6 +174,7 @@ class $SubscriptionsTable extends Subscriptions
     iconPath,
     iconSource,
     website,
+    isVariableAmount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -238,6 +254,15 @@ class $SubscriptionsTable extends Subscriptions
         website.isAcceptableOrUnknown(data['website']!, _websiteMeta),
       );
     }
+    if (data.containsKey('is_variable_amount')) {
+      context.handle(
+        _isVariableAmountMeta,
+        isVariableAmount.isAcceptableOrUnknown(
+          data['is_variable_amount']!,
+          _isVariableAmountMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -299,6 +324,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.string,
         data['${effectivePrefix}website'],
       ),
+      isVariableAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_variable_amount'],
+      )!,
     );
   }
 
@@ -328,6 +357,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final String? iconPath;
   final IconSource? iconSource;
   final String? website;
+  final bool isVariableAmount;
   const SubscriptionRow({
     required this.id,
     required this.name,
@@ -341,6 +371,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     this.iconPath,
     this.iconSource,
     this.website,
+    required this.isVariableAmount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -371,6 +402,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     if (!nullToAbsent || website != null) {
       map['website'] = Variable<String>(website);
     }
+    map['is_variable_amount'] = Variable<bool>(isVariableAmount);
     return map;
   }
 
@@ -396,6 +428,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       website: website == null && nullToAbsent
           ? const Value.absent()
           : Value(website),
+      isVariableAmount: Value(isVariableAmount),
     );
   }
 
@@ -421,6 +454,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
         serializer.fromJson<String?>(json['iconSource']),
       ),
       website: serializer.fromJson<String?>(json['website']),
+      isVariableAmount: serializer.fromJson<bool>(json['isVariableAmount']),
     );
   }
   @override
@@ -443,6 +477,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
         $SubscriptionsTable.$convertericonSourcen.toJson(iconSource),
       ),
       'website': serializer.toJson<String?>(website),
+      'isVariableAmount': serializer.toJson<bool>(isVariableAmount),
     };
   }
 
@@ -459,6 +494,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     Value<String?> iconPath = const Value.absent(),
     Value<IconSource?> iconSource = const Value.absent(),
     Value<String?> website = const Value.absent(),
+    bool? isVariableAmount,
   }) => SubscriptionRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -472,6 +508,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     iconPath: iconPath.present ? iconPath.value : this.iconPath,
     iconSource: iconSource.present ? iconSource.value : this.iconSource,
     website: website.present ? website.value : this.website,
+    isVariableAmount: isVariableAmount ?? this.isVariableAmount,
   );
   SubscriptionRow copyWithCompanion(SubscriptionsCompanion data) {
     return SubscriptionRow(
@@ -491,6 +528,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ? data.iconSource.value
           : this.iconSource,
       website: data.website.present ? data.website.value : this.website,
+      isVariableAmount: data.isVariableAmount.present
+          ? data.isVariableAmount.value
+          : this.isVariableAmount,
     );
   }
 
@@ -508,7 +548,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('trialEndDate: $trialEndDate, ')
           ..write('iconPath: $iconPath, ')
           ..write('iconSource: $iconSource, ')
-          ..write('website: $website')
+          ..write('website: $website, ')
+          ..write('isVariableAmount: $isVariableAmount')
           ..write(')'))
         .toString();
   }
@@ -527,6 +568,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     iconPath,
     iconSource,
     website,
+    isVariableAmount,
   );
   @override
   bool operator ==(Object other) =>
@@ -543,7 +585,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.trialEndDate == this.trialEndDate &&
           other.iconPath == this.iconPath &&
           other.iconSource == this.iconSource &&
-          other.website == this.website);
+          other.website == this.website &&
+          other.isVariableAmount == this.isVariableAmount);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
@@ -559,6 +602,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<String?> iconPath;
   final Value<IconSource?> iconSource;
   final Value<String?> website;
+  final Value<bool> isVariableAmount;
   const SubscriptionsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -572,6 +616,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.iconPath = const Value.absent(),
     this.iconSource = const Value.absent(),
     this.website = const Value.absent(),
+    this.isVariableAmount = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
     this.id = const Value.absent(),
@@ -586,6 +631,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.iconPath = const Value.absent(),
     this.iconSource = const Value.absent(),
     this.website = const Value.absent(),
+    this.isVariableAmount = const Value.absent(),
   }) : name = Value(name),
        amount = Value(amount),
        period = Value(period),
@@ -603,6 +649,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<String>? iconPath,
     Expression<String>? iconSource,
     Expression<String>? website,
+    Expression<bool>? isVariableAmount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -617,6 +664,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (iconPath != null) 'icon_path': iconPath,
       if (iconSource != null) 'icon_source': iconSource,
       if (website != null) 'website': website,
+      if (isVariableAmount != null) 'is_variable_amount': isVariableAmount,
     });
   }
 
@@ -633,6 +681,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<String?>? iconPath,
     Value<IconSource?>? iconSource,
     Value<String?>? website,
+    Value<bool>? isVariableAmount,
   }) {
     return SubscriptionsCompanion(
       id: id ?? this.id,
@@ -647,6 +696,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       iconPath: iconPath ?? this.iconPath,
       iconSource: iconSource ?? this.iconSource,
       website: website ?? this.website,
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
     );
   }
 
@@ -693,6 +743,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     if (website.present) {
       map['website'] = Variable<String>(website.value);
     }
+    if (isVariableAmount.present) {
+      map['is_variable_amount'] = Variable<bool>(isVariableAmount.value);
+    }
     return map;
   }
 
@@ -710,7 +763,8 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('trialEndDate: $trialEndDate, ')
           ..write('iconPath: $iconPath, ')
           ..write('iconSource: $iconSource, ')
-          ..write('website: $website')
+          ..write('website: $website, ')
+          ..write('isVariableAmount: $isVariableAmount')
           ..write(')'))
         .toString();
   }
@@ -741,6 +795,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<String?> iconPath,
       Value<IconSource?> iconSource,
       Value<String?> website,
+      Value<bool> isVariableAmount,
     });
 typedef $$SubscriptionsTableUpdateCompanionBuilder =
     SubscriptionsCompanion Function({
@@ -756,6 +811,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<String?> iconPath,
       Value<IconSource?> iconSource,
       Value<String?> website,
+      Value<bool> isVariableAmount,
     });
 
 class $$SubscriptionsTableFilterComposer
@@ -828,6 +884,11 @@ class $$SubscriptionsTableFilterComposer
     column: $table.website,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isVariableAmount => $composableBuilder(
+    column: $table.isVariableAmount,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SubscriptionsTableOrderingComposer
@@ -898,6 +959,11 @@ class $$SubscriptionsTableOrderingComposer
     column: $table.website,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isVariableAmount => $composableBuilder(
+    column: $table.isVariableAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SubscriptionsTableAnnotationComposer
@@ -949,6 +1015,11 @@ class $$SubscriptionsTableAnnotationComposer
 
   GeneratedColumn<String> get website =>
       $composableBuilder(column: $table.website, builder: (column) => column);
+
+  GeneratedColumn<bool> get isVariableAmount => $composableBuilder(
+    column: $table.isVariableAmount,
+    builder: (column) => column,
+  );
 }
 
 class $$SubscriptionsTableTableManager
@@ -994,6 +1065,7 @@ class $$SubscriptionsTableTableManager
                 Value<String?> iconPath = const Value.absent(),
                 Value<IconSource?> iconSource = const Value.absent(),
                 Value<String?> website = const Value.absent(),
+                Value<bool> isVariableAmount = const Value.absent(),
               }) => SubscriptionsCompanion(
                 id: id,
                 name: name,
@@ -1007,6 +1079,7 @@ class $$SubscriptionsTableTableManager
                 iconPath: iconPath,
                 iconSource: iconSource,
                 website: website,
+                isVariableAmount: isVariableAmount,
               ),
           createCompanionCallback:
               ({
@@ -1022,6 +1095,7 @@ class $$SubscriptionsTableTableManager
                 Value<String?> iconPath = const Value.absent(),
                 Value<IconSource?> iconSource = const Value.absent(),
                 Value<String?> website = const Value.absent(),
+                Value<bool> isVariableAmount = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 id: id,
                 name: name,
@@ -1035,6 +1109,7 @@ class $$SubscriptionsTableTableManager
                 iconPath: iconPath,
                 iconSource: iconSource,
                 website: website,
+                isVariableAmount: isVariableAmount,
               ),
           withReferenceMapper: (p0) => p0
               .map(

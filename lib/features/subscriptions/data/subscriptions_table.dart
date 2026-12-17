@@ -17,4 +17,6 @@ class Subscriptions extends Table {
   TextColumn get iconPath => text().nullable()();
   TextColumn get iconSource => textEnum<IconSource>().nullable()();
   TextColumn get website => text().nullable()();
+  BoolColumn get isVariableAmount =>
+      boolean().withDefault(const Constant(false))();
 }

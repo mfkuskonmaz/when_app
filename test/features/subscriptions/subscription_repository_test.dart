@@ -119,4 +119,17 @@ void main() {
     expect(s.iconPath, '/a.png');
     expect(s.iconSource, IconSource.downloaded);
   });
+
+  test('değişken tutar işareti kaydedilir ve okunur', () async {
+    final id = await repo.add(
+      sample(name: 'Elektrik').copyWith(amount: 0, isVariableAmount: true),
+    );
+    var s = (await repo.watchAll().first).single;
+    expect(s.isVariableAmount, isTrue);
+    expect(s.amount, 0);
+
+    await repo.update(s.copyWith(id: id, isVariableAmount: false, amount: 50));
+    s = (await repo.watchAll().first).single;
+    expect(s.isVariableAmount, isFalse);
+  });
 }
