@@ -1,7 +1,7 @@
 # WhenApp — Fotoğraftan Fatura Okuma ve Tutarı Değişken Fatura
 
 Tarih: 2026-12-17
-Durum: Taslak, kullanıcının belgeyi onaylaması bekleniyor (yaklaşım A seçildi)
+Durum: Onaylandı (yaklaşım A)
 
 Bu belge, kullanıcının istediği dört adımlık listenin **1. adımıdır**. Paylaş menüsü, biyometrik kilit ve aylık özet bildirimi sonraki adımlar. Kullanıcı "geç" demeden onlara başlanmaz.
 
@@ -31,7 +31,11 @@ Elektrik, doğalgaz gibi faturaların tutarı her ay değişiyor. Kullanıcı bu
 - Butona dokununca "Kamera / Galeri" seçimi çıkar. İkisi de mevcut `image_picker` paketiyle yapılır.
 - Metin, **Google ML Kit Text Recognition** (`google_mlkit_text_recognition`, Latin yazı) ile tamamen cihazda okunur. İnternet kullanılmaz, fotoğraf saklanmaz ve hiçbir yere gönderilmez.
 - Okunan metin, Flutter'dan bağımsız ve saf Dart ile yazılmış bir **ayrıştırıcıya** verilir. Ayrıştırıcı testlerle geliştirilir ve şunları çıkarır:
-  - **Ad:** Metin mevcut `brandCatalog` (ad + takma adlar, mevcut kelime sınırı eşleştirmesi) ile karşılaştırılır. Ayrıca kurum faturaları için küçük bir liste tutulur (Enerjisa, CK Enerji, İSKİ, ASKİ, İGDAŞ, Başkentgaz, Türk Telekom, Turkcell, Vodafone, Superonline…). Eşleşme yoksa ad boş kalır.
+  - **Ad:** Metin mevcut `brandCatalog` (ad + takma adlar, mevcut kelime sınırı eşleştirmesi) ile karşılaştırılır. Ayrıca taramaya özel bir **"bilinen servisler"** listesi tutulur. Her kayıtta ad, takma adlar, kategori, web sitesi ve tür (online platform / sabit fatura / değişken fatura) bulunur:
+    - Online platformlar (kullanıcının istediği): Netflix, Spotify, YouTube (Premium), Amazon Prime, Hepsiburada (Premium), Trendyol. Uygulayıcının eklediği yaygın Türkiye platformları: Disney+, Exxen, TOD, Gain, Tabii.
+    - Sabit faturalar: Türk Telekom, Turkcell, Vodafone, Superonline.
+    - Değişken faturalar: Enerjisa, CK Enerji, İSKİ, ASKİ, İGDAŞ, Başkentgaz.
+    Liste logo kataloğundan bağımsızdır. Logosu gömülü olmayan bir servis eşleşirse web sitesi alanı da dolar, logo izni açıksa mevcut logo indirici logoyu bulur. Eşleşme yoksa ad boş kalır.
   - **Kategori:** Marka eşleşirse formdaki mevcut kategori kuralı uygulanır. Kurum faturası eşleşirse kategori "Fatura" olur.
   - **Tutar ve para birimi:** Önce etiketli satırlara bakılır ("Ödenecek tutar", "Toplam", "Tutar", "Total", "Amount", "Fatura tutarı"). Bulunamazsa para birimi işaretli en büyük tutar alınır. `₺`/`TL`/`TRY` TRY olur, `$`/`USD` USD, `€`/`EUR` EUR. Türkçe (`1.234,56`) ve İngilizce (`1,234.56`) sayı biçimleri anlaşılır.
   - **Tarih:** Önce etiketli satırlara bakılır ("Son ödeme tarihi", "Yenileme tarihi", "Sonraki ödeme", "Next billing", "Renews on"). Bulunamazsa metindeki ilk geçerli tarih alınır. `gg.aa.yyyy`, `gg/aa/yyyy` ve Türkçe/İngilizce ay adlı tarihler ("17 Aralık 2026", "Dec 17, 2026") anlaşılır. Bulunan tarih başlangıç tarihi olur.
