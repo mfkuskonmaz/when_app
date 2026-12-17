@@ -147,5 +147,37 @@ Netflix ve Spotify harcamalarınızda %10 puan kazanın!
       expect(marked.last.name, 'Netflix');
       expect(marked.last.alreadyExists, isTrue);
     });
+
+    test('PDF sütunları boşluksuz yapışıksa ve tutar 3 satır aşağıdaysa da ayıklar', () {
+      const syncfusionLayout = '''
+ÖRNEK FİNANS BANKASI A.Ş.
+Hesap Hareketleri
+Tarihİşlem AçıklamasıSektör / KategoriTutar (TL)
+02.12.2026MİGROS TİCARET A.Ş. İSTANBULMarket1.450,00
+05.12.2026NETFLIX.COM AMSTERDAM NL
+Dijital Platform /
+Abonelik
+229,99
+09.12.2026SHELL AKARYAKIT İSTASYONUAkaryakıt1.200,00
+11.12.2026SPOTIFY AB STOCKHOLM SE
+Dijital Platform /
+Abonelik
+59,99
+14.12.2026KAHVE DÜNYASI KADIKÖYYeme & İçme185,00
+Dönem Borcu3.124,98 TL
+''';
+
+      final items = parseStatement(syncfusionLayout);
+      expect(items, hasLength(2));
+      final byName = {for (final c in items) c.name: c};
+
+      expect(byName['Netflix']!.amount, 229.99);
+      expect(byName['Netflix']!.currency, 'TRY');
+      expect(byName['Netflix']!.date, DateTime(2026, 12, 5));
+
+      expect(byName['Spotify']!.amount, 59.99);
+      expect(byName['Spotify']!.currency, 'TRY');
+      expect(byName['Spotify']!.date, DateTime(2026, 12, 11));
+    });
   });
 }

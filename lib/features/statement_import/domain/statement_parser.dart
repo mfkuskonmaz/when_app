@@ -293,8 +293,21 @@ List<({List<String> tokens, int charLen, Brand brand})> _buildBrandCandidates() 
   return list;
 }
 
+final RegExp _dateAnywherePattern = RegExp(
+  r'(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2})(?!\d)',
+);
+final RegExp _digitLetterBoundary = RegExp(
+  r'(?<=\d{2})(?=\p{L})|(?<=\p{L})(?=\d{2})',
+  unicode: true,
+);
+
 List<String> _tokenize(String s) {
-  return s
+  // PDF tablo sütunları boşluksuz birleşebiliyor:
+  // ör. "05.12.2026NETFLIX.COM", "Abonelik229,99".
+  final separated = s
+      .replaceAll(_dateAnywherePattern, ' ')
+      .replaceAll(_digitLetterBoundary, ' ');
+  return separated
       .split(_wordSeparator)
       .map(normalizeName)
       .where((t) => t.isNotEmpty)
@@ -439,10 +452,7 @@ double? _parseMoneyNumber(String raw) {
 }
 
 ({double amount, String currency})? _extractLineAmount(String line) {
-  final withoutDates = line.replaceAll(
-    RegExp(r'\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b'),
-    ' ',
-  );
+  final withoutDates = line.replaceAll(_dateAnywherePattern, ' ');
 
   final marked = <({int end, double amount, String currency})>[];
   for (final m in _prefixMoneyPattern.allMatches(withoutDates)) {
@@ -550,17 +560,33 @@ List<StatementCandidate> parseStatement(
     var money = _extractLineAmount(line);
     var date = _extractLineDate(line);
 
-    // PDF metin çıkarıcı sütunları alt satıra böldüyse komşu satırlara bak.
-    if (money == null && i + 1 < lines.length) {
-      final nextLine = lines[i + 1].trim();
-      final nextTokens = _tokenize(nextLine);
-      if (nextLine.isNotEmpty &&
-          _matchMerchant(nextTokens) == null &&
-          !_isRefundOrCreditLine(nextLine, nextTokens)) {
-        money = _extractLineAmount(nextLine);
-        date ??= _extractLineDate(nextLine);
+    // PDF tablo satırlarında sektör/kategori sütunu birden fazla satıra
+    // kırıldığında tutar 1–4 satır aşağıda kalabilir. Yeni bir işlem satırı
+    // (tarih ya da farklı kurum) başlayana kadar ileri bak.
+    var refundedInFollowing = false;
+    if (money == null) {
+      for (var k = 1; k <= 4 && i + k < lines.length; k++) {
+        final nextLine = lines[i + k].trim();
+        if (nextLine.isEmpty) continue;
+        final nextTokens = _tokenize(nextLine);
+        if (_matchMerchant(nextTokens) != null) break;
+        // İlk satırda zaten tarih varsa ve sonraki satır yeni bir tarihle
+        // başlıyorsa yeni işlem satırına geldik demektir.
+        final nextDate = _extractLineDate(nextLine);
+        if (date != null && nextDate != null) break;
+        if (_isRefundOrCreditLine(nextLine, nextTokens)) {
+          refundedInFollowing = true;
+          break;
+        }
+        date ??= nextDate;
+        final nextMoney = _extractLineAmount(nextLine);
+        if (nextMoney != null) {
+          money = nextMoney;
+          break;
+        }
       }
     }
+    if (refundedInFollowing) continue;
     if (date == null && i > 0) {
       final prevLine = lines[i - 1].trim();
       if (_matchMerchant(_tokenize(prevLine)) == null) {
