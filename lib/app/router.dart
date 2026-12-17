@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/subscriptions/domain/service_templates.dart';
 import '../features/subscriptions/domain/subscription.dart';
 import '../features/subscriptions/presentation/home_page.dart';
 import '../features/subscriptions/presentation/subscription_form_page.dart';
@@ -55,9 +56,13 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/form',
       parentNavigatorKey: rootNavigatorKey,
-      builder: (context, state) => SubscriptionFormPage(
-        subscription: state.extra as Subscription?,
-      ),
+      builder: (context, state) {
+        final extra = state.extra;
+        return SubscriptionFormPage(
+          subscription: extra is Subscription ? extra : null,
+          template: extra is ServiceTemplate ? extra : null,
+        );
+      },
     ),
     GoRoute(
       path: '/statement-import',

@@ -5,6 +5,7 @@ import '../core/time/today_provider.dart';
 import '../features/logos/data/logo_providers.dart';
 import '../features/notifications/data/notification_providers.dart';
 import '../features/security/presentation/app_lock_gate.dart';
+import '../features/settings/data/settings_providers.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -39,11 +40,13 @@ class _WhenAppState extends ConsumerState<WhenApp> {
     ref.watch(reminderSyncProvider);
     ref.watch(logoSyncProvider);
 
+    final themeMode = ref.watch(themeModeProvider);
+
     return MaterialApp.router(
       title: 'WhenApp',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       routerConfig: appRouter,
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],

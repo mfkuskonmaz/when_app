@@ -11,6 +11,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final tile = find.widgetWithText(SwitchListTile, 'İnternetten logo bul');
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.pumpAndSettle();
     expect(tile, findsOneWidget);
     expect(
       find.text('Listede olmayan servislerin logosu internetten indirilir'),

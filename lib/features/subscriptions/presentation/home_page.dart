@@ -14,6 +14,7 @@ import '../../../core/widgets/staggered_entrance.dart';
 import 'subscription_form_page.dart';
 import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
+import 'widgets/template_picker_sheet.dart';
 
 class HomePage extends ConsumerStatefulWidget { // BURADA ARAMA GEÇMİŞİNİ SAKLIYORUZ !!!
   const HomePage({super.key});
@@ -222,6 +223,18 @@ class _EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
+            FilledButton.tonalIcon(
+              key: const Key('empty-template-button'),
+              onPressed: () async {
+                final template = await showTemplatePickerSheet(context);
+                if (template != null && context.mounted) {
+                  context.push('/form', extra: template);
+                }
+              },
+              icon: const Icon(Icons.bolt_outlined),
+              label: const Text('Şablondan hızlı ekle'),
+            ),
+            const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () => context.push('/statement-import'),
               icon: const Icon(Icons.picture_as_pdf_outlined),

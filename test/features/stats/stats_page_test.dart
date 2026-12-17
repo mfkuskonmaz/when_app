@@ -68,10 +68,16 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Ayarlar'));
     await tester.pumpAndSettle();
-    for (final t in ['Bildirimler', 'Logolar', 'Güvenlik', 'Geliştirici']) {
+    for (final t in [
+      'Bildirimler',
+      'Görünüm',
+      'Logolar',
+      'Güvenlik',
+      'Geliştirici',
+    ]) {
       expect(find.text(t), findsOneWidget);
     }
-    expect(find.byType(AppCard), findsNWidgets(4));
+    expect(find.byType(AppCard), findsNWidgets(5));
   });
 
   testWidgets('tüm abonelikler denemedeyse boş grafik yerine açıklama görünür',

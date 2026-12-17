@@ -22,8 +22,10 @@ import '../data/subscription_repository.dart';
 import '../domain/billing_period.dart';
 import '../domain/icon_source.dart';
 import '../domain/price_change.dart';
+import '../domain/service_templates.dart';
 import '../domain/subscription.dart';
 import '../../notifications/data/notification_providers.dart';
+import 'widgets/template_picker_sheet.dart';
 
 // WhenApp uygulamasının abonelik ekleme ve düzenleme ekranını (SubscriptionFormPage) oluşturuyor.
 
@@ -40,9 +42,10 @@ const _categories = [
 enum _IconAction { pick, removePhoto }
 
 class SubscriptionFormPage extends ConsumerStatefulWidget {
-  const SubscriptionFormPage({super.key, this.subscription});
+  const SubscriptionFormPage({super.key, this.subscription, this.template});
 
   final Subscription? subscription;
+  final ServiceTemplate? template;
 
   @override
   ConsumerState<SubscriptionFormPage> createState() =>
@@ -63,6 +66,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
 
   late final TextEditingController _websiteController;
   final _nameFocus = FocusNode();
+  final _amountFocus = FocusNode();
   // Kullanıcı web sitesini elle yazdıysa ad değişince üzerine yazılmaz.
   late bool _websiteEdited;
   // Galeriden yeni seçilen, henüz kopyalanmamış dosya.
@@ -84,27 +88,39 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
   void initState(){
     super.initState();
     final s = widget.subscription;
-    _nameController = TextEditingController(text: s?.name ?? '')
-      ..addListener(_onNameChanged);
+    final t = s == null ? widget.template : null;
+    final initialName = s?.name ?? t?.name ?? '';
+    _nameController = TextEditingController(text: initialName);
     _websiteController = TextEditingController(
-      text: s?.website ?? guessDomain(s?.name ?? '') ?? '',
+      text: s?.website ?? t?.website ?? guessDomain(initialName) ?? '',
     );
-    _websiteEdited = s?.website != null;
+    _websiteEdited = s?.website != null || t?.website != null;
+    _nameController.addListener(_onNameChanged);
     _nameFocus.addListener(() {
       if (!_nameFocus.hasFocus) _askLogoConsent();
     });
-    _isVariableAmount = s?.isVariableAmount ?? false;
+    _isVariableAmount = s?.isVariableAmount ?? t?.isVariableAmount ?? false;
     _amountController = TextEditingController(
       text: s == null || s.isVariableAmount
           ? ''
           : s.amount.toString().replaceAll('.', ','),
     );
-    _period = s?.period ?? BillingPeriod.monthly;
-    _currency = s?.currency ?? 'TRY';
-    _category = s?.category ?? _categories.first;
+    _period = s?.period ?? t?.period ?? BillingPeriod.monthly;
+    _currency = s?.currency ??
+        (t != null && _currencies.contains(t.currency) ? t.currency : 'TRY');
+    _category = s?.category ??
+        (t != null && _categories.contains(t.category)
+            ? t.category
+            : _categories.first);
     _startDate = s?.startDate ?? DateTime.now();
     _isActive = s?.isActive ?? true;
     _trialEndDate = s?.trialEndDate;
+
+    if (t != null && !t.isVariableAmount) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _amountFocus.requestFocus();
+      });
+    }
   }
   @override
   void dispose() {
@@ -113,6 +129,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _amountController.dispose();
     _websiteController.dispose();
     _nameFocus.dispose();
+    _amountFocus.dispose();
     super.dispose();
   }
 
@@ -330,6 +347,35 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     ).colorScheme.primaryContainer.withValues(alpha: 0.45);
   }
 
+  Future<void> _pickTemplate() async {
+    if (_scanning || _busy) return;
+    final template = await showTemplatePickerSheet(context);
+    if (template == null || !mounted) return;
+    if (template.website != null) {
+      _websiteEdited = true;
+      _websiteController.text = template.website!;
+    } else {
+      _websiteEdited = false;
+      _websiteController.text = '';
+    }
+    _nameController.text = template.name;
+    setState(() {
+      _currency = _currencies.contains(template.currency)
+          ? template.currency
+          : 'TRY';
+      _category = _categories.contains(template.category)
+          ? template.category
+          : _categories.last;
+      _period = template.period;
+      _isVariableAmount = template.isVariableAmount;
+    });
+    if (!template.isVariableAmount) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _amountFocus.requestFocus();
+      });
+    }
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -533,18 +579,28 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             ),
             if (!_isEdit) ...[
               const SizedBox(height: 12),
-              Center(
-                child: OutlinedButton(
-                  key: const Key('scan-button'),
-                  onPressed: _scanning ? null : _scanBill,
-                  child: _scanning
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('📷 Faturayı tara'),
-                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton(
+                    key: const Key('scan-button'),
+                    onPressed: _scanning ? null : _scanBill,
+                    child: _scanning
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('📷 Faturayı tara'),
+                  ),
+                  OutlinedButton(
+                    key: const Key('template-button'),
+                    onPressed: _scanning ? null : _pickTemplate,
+                    child: const Text('⚡ Şablondan seç'),
+                  ),
+                ],
               ),
             ],
             const SizedBox(height: 16),
@@ -601,6 +657,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                     child: TextFormField(
                       key: const Key('amount-field'),
                       controller: _amountController,
+                      focusNode: _amountFocus,
                       keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(

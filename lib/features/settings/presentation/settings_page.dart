@@ -15,6 +15,7 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(reminderDaysProvider);
     final monthlySummary = ref.watch(monthlySummaryNotificationProvider);
+    final themeMode = ref.watch(themeModeProvider);
     final logoLookup = ref.watch(logoLookupProvider);
     final biometricLock = ref.watch(biometricLockProvider);
     final theme = Theme.of(context);
@@ -71,6 +72,38 @@ class SettingsPage extends ConsumerWidget {
                           .requestPermission()
                           .catchError((_) => false);
                     }
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          _SectionTitle('Görünüm'),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Tema', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 12),
+                SegmentedButton<ThemeMode>(
+                  key: const Key('theme-mode-selector'),
+                  segments: const [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text('Sistem'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text('Açık'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text('Koyu'),
+                    ),
+                  ],
+                  selected: {themeMode},
+                  onSelectionChanged: (selection) {
+                    ref.read(themeModeProvider.notifier).set(selection.first);
                   },
                 ),
               ],
