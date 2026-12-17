@@ -1,5 +1,7 @@
+import '../../../core/utils/formatters.dart';
 import '../../subscriptions/domain/billing_period.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
+import '../../subscriptions/domain/subscription.dart';
 
 class PaymentReminder {
   const PaymentReminder({required this.paymentDate, required this.remindAt});
@@ -53,4 +55,11 @@ String reminderTitle(int daysBefore, String name){
   if (daysBefore <= 0) return 'Bugün ödeme günü: $name';
   if (daysBefore == 1) return 'Yarın ödeme günü: $name';
   return '$daysBefore gün sonra ödeme günü: $name';
+}
+
+/// Ödeme hatırlatmasının bildirim gövdesi.
+String paymentReminderBody(Subscription s, DateTime paymentDate) {
+  final date = formatDate(paymentDate);
+  if (s.isVariableAmount) return 'Fatura günü · $date';
+  return '${formatMoney(s.amount, s.currency)} · $date';
 }

@@ -7,7 +7,6 @@ import '../../features/notifications/domain/reminder_schedule.dart';
 import '../../features/notifications/domain/trial_reminder.dart';
 import '../../features/subscriptions/domain/billing_period.dart';
 import '../../features/subscriptions/domain/subscription.dart';
-import '../utils/formatters.dart';
 import '../utils/latest_only_queue.dart';
 
 class NotificationService {
@@ -109,8 +108,7 @@ class NotificationService {
             id: s.id! * 100 + i,
             remindAt: reminders[i].remindAt,
             title: reminderTitle(daysBefore, s.name),
-            body: '${formatMoney(s.amount, s.currency)} · '
-                '${formatDate(reminders[i].paymentDate)}',
+            body: paymentReminderBody(s, reminders[i].paymentDate),
           ));
         }
 
@@ -122,8 +120,7 @@ class NotificationService {
             id: s.id! * 100 + _trialIdOffset + k,
             remindAt: trials[k].remindAt,
             title: trialReminderTitle(trials[k].daysLeft, s.name),
-            body: 'İptal etmezsen ${formatMoney(s.amount, s.currency)} '
-                'ödemeye başlayacaksın.',
+            body: trialReminderBody(s),
           ));
         }
       }

@@ -143,7 +143,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              formatMoney(s.amount, s.currency),
+                              amountLabel(s),
                               style: theme.textTheme.titleMedium,
                             ),
                             if (daysLeft != null) ...[

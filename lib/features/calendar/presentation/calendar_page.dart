@@ -222,7 +222,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  formatMoney(s.amount, s.currency),
+                                  amountLabel(s),
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ],

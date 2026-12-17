@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:when_app/core/utils/formatters.dart';
 import 'package:when_app/features/notifications/domain/trial_reminder.dart';
+import 'package:when_app/features/subscriptions/domain/billing_period.dart';
+import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 void main() {
   group('upcomingTrialReminders', () {
@@ -56,6 +59,35 @@ void main() {
       expect(
         trialReminderTitle(3, 'Netflix'),
         'Deneme 3 gün sonra bitiyor: Netflix',
+      );
+    });
+  });
+
+  group('trialReminderBody', () {
+    test('değişken kayıtta tutar yer almaz', () {
+      final variable = Subscription(
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        isVariableAmount: true,
+      );
+      expect(
+        trialReminderBody(variable),
+        'İptal etmezsen ödemeye başlayacaksın.',
+      );
+    });
+
+    test('sabit kayıtta tutar yer alır', () {
+      final fixed = Subscription(
+        name: 'Netflix',
+        amount: 229.99,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+      );
+      expect(
+        trialReminderBody(fixed),
+        'İptal etmezsen ${formatMoney(229.99, 'TRY')} ödemeye başlayacaksın.',
       );
     });
   });

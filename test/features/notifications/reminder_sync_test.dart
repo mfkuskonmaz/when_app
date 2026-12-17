@@ -90,4 +90,10 @@ void main() {
     expect(service.calls, 2);
     now = DateTime(2026, 5, 10);
   });
+
+  test('değişken tutar işareti değişince yeniden planlanır', () async {
+    emit([_netflix.copyWith(isVariableAmount: true)]);
+    await settle();
+    expect(service.calls, 2);
+  });
 }

@@ -1,3 +1,6 @@
+import '../../../core/utils/formatters.dart';
+import '../../subscriptions/domain/subscription.dart';
+
 /// Deneme süresi bitmeden önce gönderilecek tek bir hatırlatma.
 class TrialReminder {
   const TrialReminder({required this.remindAt, required this.daysLeft});
@@ -38,4 +41,11 @@ String trialReminderTitle(int daysLeft, String name) {
   if (daysLeft <= 0) return 'Deneme bugün bitiyor: $name';
   if (daysLeft == 1) return 'Deneme yarın bitiyor: $name';
   return 'Deneme $daysLeft gün sonra bitiyor: $name';
+}
+
+/// Deneme hatırlatmasının bildirim gövdesi.
+String trialReminderBody(Subscription s) {
+  if (s.isVariableAmount) return 'İptal etmezsen ödemeye başlayacaksın.';
+  return 'İptal etmezsen ${formatMoney(s.amount, s.currency)} '
+      'ödemeye başlayacaksın.';
 }

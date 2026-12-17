@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:when_app/core/utils/formatters.dart';
 import 'package:when_app/features/notifications/domain/reminder_schedule.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
+import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('tr_TR'));
+
   group('upcomingReminders', () {
     test('hatırlatma ödemeden bir gün önce sabah 9\'da gelir', () {
       final reminders = upcomingReminders(
@@ -49,6 +54,35 @@ void main() {
       );
 
       expect(reminders, hasLength(3));
+    });
+  });
+
+  group('paymentReminderBody', () {
+    test('değişken kaydın bildirim gövdesi tutar içermez', () {
+      final variable = Subscription(
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        isVariableAmount: true,
+      );
+      final body = paymentReminderBody(variable, DateTime(2026, 12, 20));
+      expect(body, 'Fatura günü · ${formatDate(DateTime(2026, 12, 20))}');
+      expect(body.contains('₺'), isFalse);
+    });
+
+    test('sabit kaydın bildirim gövdesi tutar ve tarihi içerir', () {
+      final fixed = Subscription(
+        name: 'Netflix',
+        amount: 229.99,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+      );
+      final body = paymentReminderBody(fixed, DateTime(2026, 12, 20));
+      expect(
+        body,
+        '${formatMoney(229.99, 'TRY')} · ${formatDate(DateTime(2026, 12, 20))}',
+      );
     });
   });
 }

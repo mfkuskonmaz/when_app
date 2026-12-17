@@ -77,4 +77,21 @@ void main() {
       findsWidgets,
     );
   });
+
+  testWidgets('değişken kart Tutar değişken yazar, 0 göstermez', (tester) async {
+    await pumpApp(tester, subs: [
+      Subscription(
+        id: 1,
+        name: 'Elektrik',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime(2026, 1, 20),
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    ]);
+    expect(find.text('Tutar değişken'), findsOneWidget);
+    expect(find.textContaining('0,00'), findsNothing);
+    expect(find.byType(DaysChip), findsOneWidget);
+  });
 }

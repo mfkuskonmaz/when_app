@@ -43,5 +43,6 @@ List<Object?> _reminderKey(List<Subscription> list) => [
             s.period,
             s.startDate,
             s.trialEndDate,
+            s.isVariableAmount,
           ),
     ];

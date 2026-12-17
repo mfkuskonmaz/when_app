@@ -85,4 +85,34 @@ void main() {
     expect(find.textContaining(formatMoney(150, 'TRY')), findsNothing);
     expect(find.textContaining('0,00 \$'), findsNothing);
   });
+
+  testWidgets('değişken kayıt gün listesinde Tutar değişken gösterir', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    await pumpApp(tester, subs: [
+      Subscription(
+        id: 1,
+        name: 'Elektrik',
+        amount: 0,
+        currency: 'TRY',
+        period: BillingPeriod.monthly,
+        startDate: today,
+        category: 'Fatura',
+        isVariableAmount: true,
+      ),
+    ]);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppNavBar),
+        matching: find.text('Takvim'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tutar değişken'), findsOneWidget);
+    expect(find.textContaining('0,00'), findsNothing);
+  });
 }
