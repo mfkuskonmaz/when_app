@@ -102,6 +102,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final tile = find.byKey(const Key('biometric-lock-switch'));
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
 
     // Doğrulama reddedilirse kapalı kalır.
@@ -133,6 +135,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final tile = find.byKey(const Key('biometric-lock-switch'));
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
 

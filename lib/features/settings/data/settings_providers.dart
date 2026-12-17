@@ -59,3 +59,21 @@ class BiometricLockNotifier extends Notifier<bool> {
 final biometricLockProvider = NotifierProvider<BiometricLockNotifier, bool>(
   BiometricLockNotifier.new,
 );
+
+// Her ayın 1'inde sabah 09:00'da aylık özet bildirimi gönderilmesi.
+class MonthlySummaryNotificationNotifier extends Notifier<bool> {
+  static const _key = 'monthly_summary_notification';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+
+  Future<void> set(bool enabled) async {
+    state = enabled;
+    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  }
+}
+
+final monthlySummaryNotificationProvider =
+    NotifierProvider<MonthlySummaryNotificationNotifier, bool>(
+  MonthlySummaryNotificationNotifier.new,
+);

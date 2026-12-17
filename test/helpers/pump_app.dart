@@ -18,10 +18,14 @@ import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 class _FakeNotificationService extends NotificationService {
   @override
+  Future<bool> requestPermission() async => true;
+
+  @override
   Future<void> rescheduleAll(
     List<Subscription> subscriptions, {
     DateTime? now,
     int daysBefore = 1,
+    bool monthlySummary = true,
   }) async {}
 }
 

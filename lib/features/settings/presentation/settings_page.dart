@@ -14,6 +14,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(reminderDaysProvider);
+    final monthlySummary = ref.watch(monthlySummaryNotificationProvider);
     final logoLookup = ref.watch(logoLookupProvider);
     final biometricLock = ref.watch(biometricLockProvider);
     final theme = Theme.of(context);
@@ -48,6 +49,28 @@ class SettingsPage extends ConsumerWidget {
                     ref
                         .read(reminderDaysProvider.notifier)
                         .set(selection.first);
+                  },
+                ),
+                const SizedBox(height: 12),
+                const Divider(),
+                SwitchListTile(
+                  key: const Key('monthly-summary-switch'),
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Aylık özet bildirimi'),
+                  subtitle: const Text(
+                    'Her ayın 1\'inde sabah 09:00\'da o ayki ödeme özetini gönder',
+                  ),
+                  value: monthlySummary,
+                  onChanged: (v) async {
+                    await ref
+                        .read(monthlySummaryNotificationProvider.notifier)
+                        .set(v);
+                    if (v) {
+                      await ref
+                          .read(notificationServiceProvider)
+                          .requestPermission()
+                          .catchError((_) => false);
+                    }
                   },
                 ),
               ],

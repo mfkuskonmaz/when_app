@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/notifications/domain/monthly_summary_reminder.dart';
 import '../../features/notifications/domain/reminder_schedule.dart';
 import '../../features/notifications/domain/trial_reminder.dart';
 import '../../features/subscriptions/domain/billing_period.dart';
@@ -26,6 +27,8 @@ class NotificationService {
   static const _maxScheduled = 150;
   // Deneme hatırlatma id'leri ödeme id'leriyle çakışmasın diye bu kadar kaydırılır.
   static const _trialIdOffset = 50;
+  // Aylık özet bildirim id'leri ödeme ve test id'leriyle çakışmaz.
+  static const _monthlySummaryBaseId = 900000;
 
   static int _countFor(BillingPeriod period) {
     switch (period) {
@@ -73,9 +76,15 @@ class NotificationService {
     List<Subscription> subscriptions, {
     DateTime? now,
     int daysBefore = 1,
+    bool monthlySummary = true,
   }) {
     return _queue.run(
-      () => _reschedule(subscriptions, now: now, daysBefore: daysBefore),
+      () => _reschedule(
+        subscriptions,
+        now: now,
+        daysBefore: daysBefore,
+        monthlySummary: monthlySummary,
+      ),
     );
   }
 
@@ -83,6 +92,7 @@ class NotificationService {
     List<Subscription> subscriptions, {
     DateTime? now,
     required int daysBefore,
+    required bool monthlySummary,
   }) async {
     try {
       await init();
@@ -121,6 +131,21 @@ class NotificationService {
             remindAt: trials[k].remindAt,
             title: trialReminderTitle(trials[k].daysLeft, s.name),
             body: trialReminderBody(s),
+          ));
+        }
+      }
+
+      if (monthlySummary) {
+        final summaries = upcomingMonthlySummaries(
+          subscriptions,
+          now: current,
+        );
+        for (var i = 0; i < summaries.length; i++) {
+          entries.add((
+            id: _monthlySummaryBaseId + i,
+            remindAt: summaries[i].remindAt,
+            title: summaries[i].title,
+            body: summaries[i].body,
           ));
         }
       }

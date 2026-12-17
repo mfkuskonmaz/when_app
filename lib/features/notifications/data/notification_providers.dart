@@ -16,6 +16,7 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
 final reminderSyncProvider = Provider<void>((ref) {
   final service = ref.watch(notificationServiceProvider);
   final daysBefore = ref.watch(reminderDaysProvider);
+  final monthlySummary = ref.watch(monthlySummaryNotificationProvider);
   ref.watch(todayProvider);
 
   // Logo indirilmesi gibi bildirimi etkilemeyen değişikliklerde her şeyi
@@ -26,7 +27,11 @@ final reminderSyncProvider = Provider<void>((ref) {
       final key = _reminderKey(list);
       if (lastKey != null && listEquals(lastKey, key)) return;
       lastKey = key;
-      service.rescheduleAll(list, daysBefore: daysBefore);
+      service.rescheduleAll(
+        list,
+        daysBefore: daysBefore,
+        monthlySummary: monthlySummary,
+      );
     });
   }, fireImmediately: true);
 });

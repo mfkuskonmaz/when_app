@@ -14,14 +14,17 @@ import 'package:when_app/features/subscriptions/domain/subscription.dart';
 
 class _CountingService extends NotificationService {
   int calls = 0;
+  bool? lastMonthlySummary;
 
   @override
   Future<void> rescheduleAll(
     List<Subscription> subscriptions, {
     DateTime? now,
     int daysBefore = 1,
+    bool monthlySummary = true,
   }) async {
     calls++;
+    lastMonthlySummary = monthlySummary;
   }
 }
 
@@ -95,5 +98,15 @@ void main() {
     emit([_netflix.copyWith(isVariableAmount: true)]);
     await settle();
     expect(service.calls, 2);
+  });
+
+  test('aylık özet ayarı değişince yeniden planlanır', () async {
+    expect(service.lastMonthlySummary, isTrue);
+    await container
+        .read(monthlySummaryNotificationProvider.notifier)
+        .set(false);
+    await settle();
+    expect(service.calls, 2);
+    expect(service.lastMonthlySummary, isFalse);
   });
 }
