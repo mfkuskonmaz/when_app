@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 /// Seçili öğenin arkasındaki hapın yaylanarak kaydığı alt menü.
 class AppNavBar extends StatelessWidget {
@@ -9,21 +10,21 @@ class AppNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const _items = [
-    (icon: Icons.home_rounded, label: 'Ana sayfa'),
-    (icon: Icons.calendar_month_rounded, label: 'Takvim'),
-    (icon: Icons.pie_chart_rounded, label: 'Özet'),
-    (icon: Icons.settings_rounded, label: 'Ayarlar'),
-  ];
-
   static const _pillSize = Size(64, 32);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = [
+      (icon: Icons.home_rounded, label: l10n.navHome),
+      (icon: Icons.calendar_month_rounded, label: l10n.navCalendar),
+      (icon: Icons.pie_chart_rounded, label: l10n.navStats),
+      (icon: Icons.settings_rounded, label: l10n.navSettings),
+    ];
     final scheme = Theme.of(context).colorScheme;
     final navTheme = NavigationBarTheme.of(context);
     final instant = MediaQuery.of(context).disableAnimations;
-    final lastIndex = _items.length - 1;
+    final lastIndex = items.length - 1;
     // Etiket yüksekliği yazı ölçeğiyle büyür; menü taşmasın diye yükseklik buna göre hesaplanır.
     final labelHeight = MediaQuery.textScalerOf(context).scale(12) * 1.4;
     final barHeight = math.max(56.0, _pillSize.height + 4 + labelHeight);
@@ -40,7 +41,7 @@ class AppNavBar extends StatelessWidget {
             height: barHeight,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final itemWidth = constraints.maxWidth / _items.length;
+                final itemWidth = constraints.maxWidth / items.length;
                 return Stack(
                   children: [
                     AnimatedAlign(
@@ -70,11 +71,11 @@ class AppNavBar extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        for (var i = 0; i < _items.length; i++)
+                        for (var i = 0; i < items.length; i++)
                           Expanded(
                             child: _NavItem(
-                              icon: _items[i].icon,
-                              label: _items[i].label,
+                              icon: items[i].icon,
+                              label: items[i].label,
                               selected: i == currentIndex,
                               instant: instant,
                               pillHeight: _pillSize.height,

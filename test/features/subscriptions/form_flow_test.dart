@@ -35,7 +35,7 @@ Future<SubscriptionRepository> _pumpStandaloneForm(
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'logo_lookup': false});
+  SharedPreferences.setMockInitialValues({'logo_lookup': false, 'language': 'tr'});
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);

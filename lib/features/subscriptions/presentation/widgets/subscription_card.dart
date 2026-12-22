@@ -13,6 +13,7 @@ import '../../data/providers.dart';
 import '../../domain/price_change.dart';
 import '../../domain/subscription.dart';
 import '../../domain/trial.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Ana sayfadaki abonelik kartı. Sola kaydırınca silme onayı açılır.
 /// [nextDate] verilmezse abonelik duraklatılmış sayılır.
@@ -130,8 +131,8 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                               ),
                               Text(
                                 _paused
-                                    ? 'Duraklatıldı · ${s.period.label}'
-                                    : '${formatDate(nextDate!)} · ${s.period.label}',
+                                    ? '${context.l10n.paused} · ${context.l10n.period(s.period)}'
+                                    : '${formatDate(nextDate!)} · ${context.l10n.period(s.period)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall,
@@ -146,7 +147,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                                 ),
                               if (lastChange != null && !s.isVariableAmount)
                                 Text(
-                                  '${lastChange.isIncrease ? 'Zamlandı' : 'Fiyat düştü'}: '
+                                  '${lastChange.isIncrease ? context.l10n.priceIncreased : context.l10n.priceDecreased}: '
                                   '${formatMoney(lastChange.oldAmount, lastChange.currency)}'
                                   ' → '
                                   '${formatMoney(lastChange.newAmount, lastChange.currency)} '
@@ -204,16 +205,16 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Abonelik silinsin mi?'),
-        content: Text('"$name" aboneliği kalıcı olarak silinecek.'),
+        title: Text(context.l10n.deleteTitle),
+        content: Text(context.l10n.deleteBody(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),

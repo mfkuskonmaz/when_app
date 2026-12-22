@@ -8,6 +8,7 @@ import '../../features/notifications/domain/reminder_schedule.dart';
 import '../../features/notifications/domain/trial_reminder.dart';
 import '../../features/subscriptions/domain/billing_period.dart';
 import '../../features/subscriptions/domain/subscription.dart';
+import '../../l10n/l10n.dart';
 import '../utils/latest_only_queue.dart';
 
 class NotificationService {
@@ -45,15 +46,15 @@ class NotificationService {
   }
 
   @visibleForTesting
-  static const details = NotificationDetails(
+  static NotificationDetails get details => NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
-      'Ödeme hatırlatmaları',
-      channelDescription: 'Yaklaşan abonelik ödemeleri için hatırlatmalar',
+      currentL10n.notifChannel,
+      channelDescription: currentL10n.notifChannelHint,
       importance: Importance.high,
       priority: Priority.high,
       // android/app/src/main/res/raw/whenapp_bildirim.wav
-      sound: RawResourceAndroidNotificationSound('whenapp_bildirim'),
+      sound: const RawResourceAndroidNotificationSound('whenapp_bildirim'),
     ),
   );
 

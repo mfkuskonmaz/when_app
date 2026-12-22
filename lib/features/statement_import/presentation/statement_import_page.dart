@@ -13,6 +13,7 @@ import '../../subscriptions/data/providers.dart';
 import '../data/statement_providers.dart';
 import '../domain/statement_candidate.dart';
 import '../domain/statement_parser.dart';
+import '../../../l10n/l10n.dart';
 
 /// Kredi kartı ekstresi PDF'inden abonelikleri cihaz üzerinde topluca bulup
 /// kullanıcının onayıyla kaydeden ekran.
@@ -57,7 +58,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
       });
     } catch (error) {
       debugPrint('Ekstre okunamadı: $error');
-      _showMessage('PDF okunamadı. Başka bir dosya dene.');
+      _showMessage(currentL10n.pdfUnreadable);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -128,7 +129,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
       Navigator.of(context).pop();
     } catch (error) {
       debugPrint('Abonelikler kaydedilemedi: $error');
-      _showMessage('Kaydedilemedi, tekrar dene.');
+      _showMessage(context.l10n.saveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -150,24 +151,24 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ekstreden bul'),
+        title: Text(context.l10n.importTitle),
         actions: [
           if (_hasScanned && !_loading)
             IconButton(
-              tooltip: 'Başka PDF seç',
+              tooltip: context.l10n.pickAnotherPdf,
               icon: const Icon(Icons.upload_file_outlined),
               onPressed: _pickAndScan,
             ),
         ],
       ),
       body: _loading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Ekstre inceleniyor...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(context.l10n.readingStatement),
                 ],
               ),
             )
@@ -183,7 +184,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${_candidates.length} abonelik bulundu',
+                                  context.l10n.foundCount(_candidates.length),
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ),
@@ -191,8 +192,8 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                                 onPressed: _toggleSelectAll,
                                 child: Text(
                                   selectedCount == _candidates.length
-                                      ? 'Temizle'
-                                      : 'Tümünü seç',
+                                      ? context.l10n.clear
+                                      : context.l10n.selectAll,
                                 ),
                               ),
                             ],
@@ -256,7 +257,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                                                     ),
                                                   ),
                                                   child: Text(
-                                                    'Zaten ekli',
+                                                    context.l10n.alreadyAdded,
                                                     style: theme
                                                         .textTheme.labelSmall,
                                                   ),
@@ -266,7 +267,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '${formatDate(c.date)} · ${c.category}',
+                                            '${formatDate(c.date)} · ${context.l10n.category(c.category)}',
                                             style: theme.textTheme.bodySmall,
                                           ),
                                         ],
@@ -295,8 +296,8 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                                 child: PrimaryButton(
                                   key: const Key('save-selected-button'),
                                   label: selectedCount == 0
-                                      ? 'Seçilenleri ekle'
-                                      : 'Seçilenleri ekle ($selectedCount)',
+                                      ? context.l10n.addSelected
+                                      : '${context.l10n.addSelected} ($selectedCount)',
                                   onPressed: _saveSelected,
                                 ),
                               ),
@@ -330,22 +331,20 @@ class _IntroBody extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Kredi kartı ekstrenden abonelikleri bul',
+              context.l10n.importHeading,
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
-              'Banka ekstrenin PDF dosyasını seç. Netflix, Spotify, ChatGPT, '
-              'iCloud, YouTube ve kurum faturaları tamamen cihazında ayrıştırılır; '
-              'dosya saklanmaz ve internete gönderilmez.',
+              context.l10n.importBody,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             PrimaryButton(
               key: const Key('pick-pdf-button'),
-              label: 'PDF ekstre seç',
+              label: context.l10n.pickPdf,
               onPressed: onPick,
             ),
           ],
@@ -376,14 +375,13 @@ class _EmptyResultsBody extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Ekstrede bilinen bir abonelik bulunamadı',
+              context.l10n.importEmptyTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'PDF yalnızca taranmış görsel içeriyorsa metin çıkarılamayabilir. '
-              'Bankanın dijital PDF ekstresini deneyebilirsin.',
+              context.l10n.importEmptyBody,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -392,7 +390,7 @@ class _EmptyResultsBody extends StatelessWidget {
               key: const Key('retry-pdf-button'),
               onPressed: onPick,
               icon: const Icon(Icons.upload_file_outlined),
-              label: const Text('Başka PDF seç'),
+              label: Text(context.l10n.pickAnotherPdf),
             ),
           ],
         ),
@@ -422,15 +420,15 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('PDF şifre korumalı'),
+      title: Text(context.l10n.pdfLocked),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.wrongPassword
-                ? 'Şifre hatalı. Tekrar dene.'
-                : 'Ekstreyi açmak için PDF şifresini gir (genellikle TCKN veya doğum yılı).',
+                ? context.l10n.pdfWrongPassword
+                : context.l10n.pdfEnterPassword,
           ),
           const SizedBox(height: 12),
           TextField(
@@ -438,8 +436,8 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
             controller: _controller,
             obscureText: true,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'PDF şifresi',
+            decoration: InputDecoration(
+              labelText: context.l10n.pdfPassword,
             ),
             onSubmitted: (value) => Navigator.pop(context, value),
           ),
@@ -448,11 +446,11 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Vazgeç'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text),
-          child: const Text('Aç'),
+          child: Text(context.l10n.open),
         ),
       ],
     );

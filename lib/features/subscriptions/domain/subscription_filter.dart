@@ -30,11 +30,16 @@ String _normalize(String input) {
     'Ö': 'o', 'ö': 'o',
     'Ş': 's', 'ş': 's',
     'Ü': 'u', 'ü': 'u',
+    'ß': 'ss', 'ñ': 'n', 'œ': 'oe',
+    'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a',
+    'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+    'í': 'i', 'î': 'i', 'ï': 'i',
+    'ó': 'o', 'ô': 'o', 'ú': 'u', 'ù': 'u', 'û': 'u',
   };
   final buffer = StringBuffer();
   for (final rune in input.runes) {
     final ch = String.fromCharCode(rune);
-    buffer.write(map[ch] ?? ch.toLowerCase());
+    buffer.write(map[ch] ?? map[ch.toLowerCase()] ?? ch.toLowerCase());
   }
   return buffer.toString().trim();
 }

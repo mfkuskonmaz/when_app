@@ -17,6 +17,7 @@ import '../../logos/presentation/subscription_avatar.dart';
 import '../../scan/data/scan_providers.dart';
 import '../../scan/domain/bill_parser.dart';
 import '../../scan/domain/scanned_bill.dart';
+import '../../settings/data/language_providers.dart';
 import '../../settings/data/settings_providers.dart';
 import '../data/providers.dart';
 import '../data/subscription_repository.dart';
@@ -27,10 +28,11 @@ import '../domain/service_templates.dart';
 import '../domain/subscription.dart';
 import '../../notifications/data/notification_providers.dart';
 import 'widgets/template_picker_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 // WhenApp uygulamasının abonelik ekleme ve düzenleme ekranını (SubscriptionFormPage) oluşturuyor.
 
-const _currencies = ['TRY', 'USD', 'EUR'];
+const _currencies = ['TRY', 'USD', 'EUR', 'GBP'];
 const _categories = [
   'Eğlence',
   'Müzik',
@@ -104,11 +106,12 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _amountController = TextEditingController(
       text: s == null || s.isVariableAmount
           ? ''
-          : s.amount.toString().replaceAll('.', ','),
+          : s.amount.toString().replaceAll('.', decimalSeparator),
     );
     _period = s?.period ?? t?.period ?? BillingPeriod.monthly;
     _currency = s?.currency ??
-        (t != null && _currencies.contains(t.currency) ? t.currency : 'TRY');
+        (t != null && _currencies.contains(t.currency) ? t.currency!
+            : ref.read(homeCountryProvider).currency);
     _category = s?.category ??
         (t != null && _categories.contains(t.category)
             ? t.category
@@ -165,18 +168,18 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     final allow = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Logo bulunsun mu?'),
-        content: const Text(
-          'Listede olmayan servislerin logosunu internetten bulayım mı?',
+        title: Text(context.l10n.logoConsentTitle),
+        content: Text(
+          context.l10n.logoConsentBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hayır'),
+            child: Text(context.l10n.no),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Evet'),
+            child: Text(context.l10n.yes),
           ),
         ],
       ),
@@ -211,14 +214,14 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Galeriden seç'),
+              title: Text(context.l10n.pickFromGallery),
               onTap: () => Navigator.pop(context, _IconAction.pick),
             ),
             if (_hasGalleryPhoto)
               ListTile(
                 leading: const Icon(Icons.delete_outline),
-                title: const Text('Fotoğrafı kaldır'),
-                subtitle: const Text('Yerine logo ya da baş harf gösterilir'),
+                title: Text(context.l10n.removePhoto),
+                subtitle: Text(context.l10n.removePhotoHint),
                 onTap: () => Navigator.pop(context, _IconAction.removePhoto),
               ),
           ],
@@ -249,7 +252,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     if (amount == amount.roundToDouble()) {
       return amount.toInt().toString();
     }
-    return amount.toStringAsFixed(2).replaceAll('.', ',');
+    return amount.toStringAsFixed(2).replaceAll('.', decimalSeparator);
   }
 
   Future<void> _scanBill() async {
@@ -262,12 +265,12 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Kamera'),
+              title: Text(context.l10n.camera),
               onTap: () => Navigator.pop(context, ScanSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Galeri'),
+              title: Text(context.l10n.gallery),
               onTap: () => Navigator.pop(context, ScanSource.gallery),
             ),
           ],
@@ -284,13 +287,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       if (!mounted) return;
       final bill = parseBill(text);
       if (bill.isEmpty) {
-        _showError('Faturada bilgi bulamadım');
+        _showError(context.l10n.scanNothing);
         return;
       }
       _applyScannedBill(bill);
     } catch (error) {
       debugPrint('Fatura okunamadı: $error');
-      _showError('Faturada bilgi bulamadım');
+      _showError(context.l10n.scanNothing);
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -338,7 +341,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _highlightTimer = Timer(const Duration(seconds: 2), () {
       if (mounted) setState(() => _highlightedFields = const {});
     });
-    _showError('Bilgileri kontrol et');
+    _showError(context.l10n.scanCheck);
   }
 
   Color? _fieldHighlight(BuildContext context, String field) {
@@ -362,8 +365,8 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     _nameController.text = template.name;
     setState(() {
       _currency = _currencies.contains(template.currency)
-          ? template.currency
-          : 'TRY';
+          ? template.currency!
+          : ref.read(homeCountryProvider).currency;
       _category = _categories.contains(template.category)
           ? template.category
           : _categories.last;
@@ -450,7 +453,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       }
     } catch (error) {
       debugPrint('Abonelik kaydedilemedi: $error');
-      _showError('Kaydedilemedi, tekrar dene.');
+      _showError(currentL10n.saveFailed);
       return false;
     }
     // Abonelik yazıldı; izin isteği ve görsel hatası kaydı geri almaz.
@@ -467,16 +470,16 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Abonelik silinsin mi?'),
-        content: Text('"${s.name}" aboneliği kalıcı olarak silinecek.'),
+        title: Text(context.l10n.deleteTitle),
+        content: Text(context.l10n.deleteBody(s.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sil'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -488,7 +491,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       await ref.read(subscriptionRepositoryProvider).delete(s.id!);
     } catch (error) {
       debugPrint('Abonelik silinemedi: $error');
-      _showError('Silinemedi, tekrar dene.');
+      _showError(currentL10n.deleteFailed);
       _busy = false;
       return;
     }
@@ -549,11 +552,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Aboneliği düzenle' : 'Yeni abonelik'),
+        title: Text(_isEdit ? context.l10n.editSubscription : context.l10n.newSubscription),
         actions: [
           if (_isEdit)
             IconButton(
-              tooltip: 'Sil',
+              tooltip: context.l10n.delete,
               icon: const Icon(Icons.delete_outline),
               onPressed: _delete,
             ),
@@ -566,7 +569,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
           children: [
             Center(
               child: Tooltip(
-                message: 'Görseli değiştir',
+                message: context.l10n.changeImage,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(26),
                   onTap: _chooseIcon,
@@ -595,33 +598,33 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.photo_camera_outlined),
-                    label: Text(_scanning ? 'Taranıyor' : 'Faturayı tara'),
+                    label: Text(_scanning ? context.l10n.scanning : context.l10n.scanBill),
                   ),
                   OutlinedButton.icon(
                     key: const Key('template-button'),
                     onPressed: _scanning ? null : _pickTemplate,
                     icon: const Icon(Icons.bolt_outlined),
-                    label: const Text('Şablondan seç'),
+                    label: Text(context.l10n.pickTemplate),
                   ),
                 ],
               ),
             ],
             const SizedBox(height: 24),
-            const SectionTitle('Abonelik'),
+            SectionTitle(context.l10n.sectionSubscription),
             TextFormField(
               controller: _nameController,
               focusNode: _nameFocus,
               maxLength: 100,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: 'Ad',
+                labelText: context.l10n.fieldName,
                 counterText: '',
-                hintText: 'Netflix, Spotify, kira...',
+                hintText: context.l10n.fieldNameHint,
                 fillColor: _fieldHighlight(context, 'name'),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Bir ad gir';
+                  return context.l10n.fieldNameRequired;
                 }
                 return null;
               },
@@ -632,9 +635,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 controller: _websiteController,
                 keyboardType: TextInputType.url,
                 decoration: InputDecoration(
-                  labelText: 'Web sitesi',
-                  hintText: 'ornek.com',
-                  helperText: 'Logo bu siteden bulunur (isteğe bağlı)',
+                  labelText: context.l10n.fieldWebsite,
+                  hintText: context.l10n.fieldWebsiteHint,
+                  helperText: context.l10n.fieldWebsiteHelper,
                   fillColor: _fieldHighlight(context, 'website'),
                 ),
                 onChanged: (_) => _websiteEdited = true,
@@ -645,21 +648,24 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               key: ValueKey('category-$_category'),
               initialValue: _category,
               decoration: InputDecoration(
-                labelText: 'Kategori',
+                labelText: context.l10n.fieldCategory,
                 fillColor: _fieldHighlight(context, 'category'),
               ),
               items: [
                 for (final c in _categories)
-                  DropdownMenuItem(value: c, child: Text(c)),
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(context.l10n.category(c)),
+                  ),
               ],
               onChanged: (value) => setState(() => _category = value!),
             ),
             const SizedBox(height: 24),
-            const SectionTitle('Ödeme'),
+            SectionTitle(context.l10n.sectionPayment),
             SwitchListTile(
               key: const Key('variable-switch'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tutar her ay değişiyor'),
+              title: Text(context.l10n.fieldVariable),
               value: _isVariableAmount,
               onChanged: (value) => setState(() => _isVariableAmount = value),
             ),
@@ -677,13 +683,13 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                       keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
-                        labelText: 'Tutar',
+                        labelText: context.l10n.fieldAmount,
                         fillColor: _fieldHighlight(context, 'amount'),
                       ),
                       validator: (value) {
                         final amount = _parseAmount(value ?? '');
                         if (amount == null || amount <= 0) {
-                          return 'Geçerli bir tutar gir';
+                          return context.l10n.fieldAmountInvalid;
                         }
                         return null;
                       },
@@ -694,8 +700,9 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                     child: DropdownButtonFormField<String>(
                       key: ValueKey('currency-$_currency'),
                       initialValue: _currency,
+                      isExpanded: true,
                       decoration: InputDecoration(
-                        labelText: 'Para birimi',
+                        labelText: context.l10n.fieldCurrency,
                         fillColor: _fieldHighlight(context, 'currency'),
                       ),
                       items: [
@@ -713,7 +720,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               showSelectedIcon: false,
               segments: [
                 for (final p in BillingPeriod.values)
-                  ButtonSegment(value: p, label: Text(p.label)),
+                  ButtonSegment(value: p, label: Text(context.l10n.period(p))),
               ],
               selected: {_period},
               onSelectionChanged: (selection) =>
@@ -728,7 +735,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               tileColor:
                   _fieldHighlight(context, 'date') ??
                   context.appColors.surfaceCard,
-              title: const Text('Başlangıç tarihi'),
+              title: Text(context.l10n.fieldStartDate),
               subtitle: Text(formatDate(_startDate)),
               trailing: const Icon(Icons.calendar_today),
               onTap: _pickDate,
@@ -740,17 +747,17 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 side: BorderSide(color: context.appColors.border),
               ),
               tileColor: context.appColors.surfaceCard,
-              title: const Text('Deneme bitişi (isteğe bağlı)'),
+              title: Text(context.l10n.fieldTrialEnd),
               subtitle: Text(
                 _trialEndDate == null
-                    ? 'Deneme yok'
+                    ? context.l10n.noTrial
                     : formatDate(_trialEndDate!),
               ),
               trailing: _trialEndDate == null
                   ? const Icon(Icons.hourglass_bottom)
                   : IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Denemeyi kaldır',
+                tooltip: context.l10n.removeTrial,
                 onPressed: () => setState(() => _trialEndDate = null),
               ),
               onTap: _pickTrialDate,
@@ -759,11 +766,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Takip ediliyor'),
+                title: Text(context.l10n.tracking),
                 subtitle: Text(
                   _isActive
-                      ? 'Toplama, takvime ve bildirimlere dahil'
-                      : 'Duraklatıldı: toplamdan, takvimden ve bildirimlerden çıkar',
+                      ? context.l10n.trackingOn
+                      : context.l10n.trackingOff,
                 ),
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
@@ -773,7 +780,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
 
             const SizedBox(height: 24),
             PrimaryButton(
-              label: _isEdit ? 'Kaydet' : 'Ekle',
+              label: _isEdit ? context.l10n.save : context.l10n.add,
               onPressed: _save,
             ),
           ],
@@ -807,7 +814,7 @@ class _PriceHistory extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Fiyat geçmişi', style: theme.textTheme.titleMedium),
+            Text(context.l10n.priceHistory, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final c in changes)
               Padding(

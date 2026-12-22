@@ -10,6 +10,7 @@ import '../../subscriptions/data/providers.dart';
 import '../../subscriptions/domain/price_change.dart';
 import '../domain/spending_stats.dart';
 import 'category_colors.dart';
+import '../../../l10n/l10n.dart';
 
 class StatsPage extends ConsumerStatefulWidget {
   const StatsPage({super.key});
@@ -26,12 +27,12 @@ String? _selectedCurrency;
 
   return Scaffold(
       appBar: AppBar(
-        title: const Text('Özet'),
+        title: Text(context.l10n.navStats),
         automaticallyImplyLeading: false,
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error,stack) => Center(child: Text('Bir hata oluştu: $error')),
+        error: (error,stack) => Center(child: Text(context.l10n.genericError('$error'))),
       data: (all) {
         final active = all.where((s) => s.isActive).toList();
         final currencies = active
@@ -41,8 +42,8 @@ String? _selectedCurrency;
             .toList()
           ..sort();
         if (active.isEmpty || currencies.isEmpty) {
-          return const Center(
-            child: Text('Özet için önce bir abonelik ekle'),
+          return Center(
+            child: Text(context.l10n.statsEmpty),
           );
         }
         final currency = currencies.contains(_selectedCurrency)
@@ -86,7 +87,7 @@ final muted = theme.colorScheme.onSurfaceVariant;
 Color colorAt(int i) => categoryColor(entries[i].key, theme.brightness);
 String shareAt(int i) {
   final share = entries[i].value / summary.monthlyTotal * 100;
-  return share < 1 ? '<%1' : '%${share.round()}';
+  return share < 1 ? '<${formatPercent(1)}' : formatPercent(share.round());
 }
 
   return ListView(
@@ -110,7 +111,7 @@ String shareAt(int i) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Aylık harcama',
+              context.l10n.monthlySpending,
               style: theme.textTheme.bodyMedium?.copyWith(color: muted),
             ),
             FittedBox(
@@ -123,14 +124,20 @@ String shareAt(int i) {
             ),
             const SizedBox(height: 4),
             Text(
-              'Yılda ${formatMoney(summary.yearlyTotal, currency)}',
+              context.l10n.yearlyAmount(
+                formatMoney(summary.yearlyTotal, currency),
+              ),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              '${summary.count} aktif abonelik'
-              '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}'
-              '${summary.variableCount == 0 ? '' : ' · ${summary.variableCount} değişken'}',
+              [
+                context.l10n.activeCount(summary.count),
+                if (summary.trialCount > 0)
+                  context.l10n.inTrialCount(summary.trialCount),
+                if (summary.variableCount > 0)
+                  context.l10n.variableCount(summary.variableCount),
+              ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ],
@@ -140,14 +147,13 @@ String shareAt(int i) {
       if (entries.isEmpty)
         AppCard(
           child: Text(
-            'Bu para birimindeki abonelikler deneme sürecinde. '
-            'Deneme bitince ödemeler burada görünür.',
+            context.l10n.statsAllInTrial,
             style: theme.textTheme.bodyMedium,
           ),
         )
       else ...[
       Text(
-        'Kategoriye göre aylık dağılım',
+        context.l10n.statsByCategory,
         style: theme.textTheme.titleMedium,
       ),
       const SizedBox(height: 12),
@@ -189,7 +195,7 @@ String shareAt(int i) {
                               style: theme.textTheme.headlineMedium,
                             ),
                             Text(
-                              entries.first.key,
+                              context.l10n.category(entries.first.key),
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(color: muted),
                             ),
@@ -217,7 +223,7 @@ String shareAt(int i) {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(entries[i].key)),
+                    Expanded(child: Text(context.l10n.category(entries[i].key))),
                     Text(
                       shareAt(i),
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -239,8 +245,7 @@ String shareAt(int i) {
       const _PriceChangesSection(),
       const SizedBox(height: 16),
       Text(
-        'Haftalık ve yıllık abonelikler aylık karşılığına çevrilerek hesaplanır. '
-            'Yıl 52 hafta kabul edilir.',
+        context.l10n.statsFootnote,
         style: theme.textTheme.bodySmall,
       ),
     ],
@@ -284,7 +289,7 @@ class _PriceChangesSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Son 12 ayda fiyat değişimleri',
+          context.l10n.statsPriceChanges,
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: 12),

@@ -1,0 +1,323 @@
+{
+  "@@locale": "tr",
+  "navHome": "Ana sayfa",
+  "navCalendar": "Takvim",
+  "navStats": "Özet",
+  "navSettings": "Ayarlar",
+  "cancel": "Vazgeç",
+  "delete": "Sil",
+  "close": "Kapat",
+  "clear": "Temizle",
+  "yes": "Evet",
+  "no": "Hayır",
+  "save": "Kaydet",
+  "add": "Ekle",
+  "all": "Tümü",
+  "genericError": "Bir hata oluştu: {error}",
+  "@genericError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importTitle": "Ekstreden bul",
+  "searchSubscriptions": "Abonelik ara",
+  "noSubscriptions": "Henüz abonelik yok",
+  "noSubscriptionsHint": "Sağ alttaki butonla ilk aboneliğini ekle.",
+  "quickAddTemplate": "Şablondan hızlı ekle",
+  "bulkAddStatement": "Ekstre PDF'inden toplu ekle",
+  "noResults": "Sonuç bulunamadı",
+  "addSubscription": "Abonelik ekle",
+  "pausedCount": "Duraklatılanlar ({count})",
+  "@pausedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupThisWeek": "Bu hafta",
+  "groupThisMonth": "Bu ay",
+  "groupLater": "Daha sonra",
+  "monthlyTotal": "Aylık toplam",
+  "activeCount": "{count} aktif abonelik",
+  "@activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inTrialCount": "{count} denemede",
+  "@inTrialCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variableCount": "{count} değişken",
+  "@variableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextPayment": "Sıradaki: {when}",
+  "@nextPayment": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Bugün",
+  "tomorrow": "Yarın",
+  "daysLeft": "{count} gün kaldı",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialEndsToday": "Deneme bugün bitiyor",
+  "trialEndsTomorrow": "Deneme yarın bitiyor",
+  "trialEndsIn": "Deneme {count} gün sonra bitiyor",
+  "@trialEndsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variableAmount": "Tutar değişken",
+  "paused": "Duraklatıldı",
+  "priceIncreased": "Zamlandı",
+  "priceDecreased": "Fiyat düştü",
+  "deleteTitle": "Abonelik silinsin mi?",
+  "deleteBody": "\"{name}\" aboneliği kalıcı olarak silinecek.",
+  "@deleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "periodWeekly": "Haftalık",
+  "periodMonthly": "Aylık",
+  "periodYearly": "Yıllık",
+  "catEntertainment": "Eğlence",
+  "catMusic": "Müzik",
+  "catSoftware": "Yazılım",
+  "catBills": "Fatura",
+  "catEducation": "Eğitim",
+  "catOther": "Diğer",
+  "editSubscription": "Aboneliği düzenle",
+  "newSubscription": "Yeni abonelik",
+  "changeImage": "Görseli değiştir",
+  "scanning": "Taranıyor",
+  "scanBill": "Faturayı tara",
+  "pickTemplate": "Şablondan seç",
+  "sectionSubscription": "Abonelik",
+  "sectionPayment": "Ödeme",
+  "fieldName": "Ad",
+  "fieldNameHint": "Netflix, Spotify, kira...",
+  "fieldNameRequired": "Bir ad gir",
+  "fieldWebsite": "Web sitesi",
+  "fieldWebsiteHint": "ornek.com",
+  "fieldWebsiteHelper": "Logo bu siteden bulunur (isteğe bağlı)",
+  "fieldVariable": "Tutar her ay değişiyor",
+  "fieldAmount": "Tutar",
+  "fieldAmountInvalid": "Geçerli bir tutar gir",
+  "fieldCurrency": "Para birimi",
+  "fieldCategory": "Kategori",
+  "fieldStartDate": "Başlangıç tarihi",
+  "fieldTrialEnd": "Deneme bitişi (isteğe bağlı)",
+  "noTrial": "Deneme yok",
+  "removeTrial": "Denemeyi kaldır",
+  "tracking": "Takip ediliyor",
+  "trackingOn": "Toplama, takvime ve bildirimlere dahil",
+  "trackingOff": "Duraklatıldı: toplamdan, takvimden ve bildirimlerden çıkar",
+  "priceHistory": "Fiyat geçmişi",
+  "logoConsentTitle": "Logo bulunsun mu?",
+  "logoConsentBody": "Listede olmayan servislerin logosunu internetten bulayım mı?",
+  "pickFromGallery": "Galeriden seç",
+  "removePhoto": "Fotoğrafı kaldır",
+  "removePhotoHint": "Yerine logo ya da baş harf gösterilir",
+  "camera": "Kamera",
+  "gallery": "Galeri",
+  "scanNothing": "Faturada bilgi bulamadım",
+  "scanCheck": "Bilgileri kontrol et",
+  "saveFailed": "Kaydedilemedi, tekrar dene.",
+  "deleteFailed": "Silinemedi, tekrar dene.",
+  "searchTemplates": "Servis ara (Netflix, Spotify, Elektrik...)",
+  "noTemplates": "Eşleşen şablon bulunamadı",
+  "country": "Ülke",
+  "allCountries": "Tüm ülkeler",
+  "countryTr": "Türkiye",
+  "countryUs": "ABD",
+  "countryUk": "Birleşik Krallık",
+  "countryDe": "Almanya",
+  "countryEs": "İspanya",
+  "countryFr": "Fransa",
+  "billElectricity": "Elektrik Faturası",
+  "billGas": "Doğalgaz Faturası",
+  "billWater": "Su Faturası",
+  "previousMonth": "Önceki ay",
+  "nextMonth": "Sonraki ay",
+  "noPayments": "Ödeme yok",
+  "noPaymentsOnDay": "Bu gün ödeme yok",
+  "statsEmpty": "Özet için önce bir abonelik ekle",
+  "monthlySpending": "Aylık harcama",
+  "yearlyAmount": "Yılda {amount}",
+  "@yearlyAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAllInTrial": "Bu para birimindeki abonelikler deneme sürecinde. Deneme bitince ödemeler burada görünür.",
+  "statsByCategory": "Kategoriye göre aylık dağılım",
+  "statsFootnote": "Haftalık ve yıllık abonelikler aylık karşılığına çevrilerek hesaplanır. Yıl 52 hafta kabul edilir.",
+  "statsPriceChanges": "Son 12 ayda fiyat değişimleri",
+  "settingsNotifications": "Bildirimler",
+  "settingsReminder": "Hatırlatma zamanı",
+  "settingsReminderHint": "Ödeme gününden ne kadar önce, sabah 09:00'da bildirim gelsin.",
+  "sameDay": "Aynı gün",
+  "daysShort": "{count} gün",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMonthlySummary": "Aylık özet bildirimi",
+  "settingsMonthlySummaryHint": "Her ayın 1'inde sabah 09:00'da o ayki ödeme özetini gönder",
+  "settingsAppearance": "Görünüm",
+  "settingsTheme": "Tema",
+  "themeSystem": "Sistem",
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "settingsLanguage": "Dil",
+  "systemLanguage": "Sistem dili",
+  "settingsLogos": "Logolar",
+  "settingsLogoLookup": "İnternetten logo bul",
+  "settingsLogoLookupHint": "Listede olmayan servislerin logosu internetten indirilir",
+  "settingsSecurity": "Güvenlik",
+  "settingsBiometric": "Biyometrik kilit",
+  "settingsBiometricHint": "Uygulamayı parmak izi, yüz tanıma veya ekran kilidiyle koru",
+  "settingsDeveloper": "Geliştirici",
+  "sendTestNotification": "Test bildirimi gönder",
+  "biometricUnavailable": "Bu cihazda biyometrik kilit veya ekran kilidi bulunamadı.",
+  "biometricEnableReason": "Biyometrik kilidi açmak için doğrula",
+  "biometricDisableReason": "Biyometrik kilidi kapatmak için doğrula",
+  "unlockReason": "WhenApp kilidini açmak için doğrula",
+  "lockedTitle": "WhenApp kilitli",
+  "lockedBody": "Devam etmek için parmak izi, yüz tanıma veya ekran kilidini doğrula.",
+  "unlock": "Kilidi aç",
+  "pickAnotherPdf": "Başka PDF seç",
+  "readingStatement": "Ekstre inceleniyor...",
+  "foundCount": "{count} abonelik bulundu",
+  "@foundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Tümünü seç",
+  "alreadyAdded": "Zaten ekli",
+  "addSelected": "Seçilenleri ekle",
+  "importHeading": "Kredi kartı ekstrenden abonelikleri bul",
+  "importBody": "Banka ekstrenin PDF dosyasını seç. Netflix, Spotify, ChatGPT, iCloud, YouTube ve kurum faturaları tamamen cihazında ayrıştırılır; dosya saklanmaz ve internete gönderilmez.",
+  "pickPdf": "PDF ekstre seç",
+  "importEmptyTitle": "Ekstrede bilinen bir abonelik bulunamadı",
+  "importEmptyBody": "PDF yalnızca taranmış görsel içeriyorsa metin çıkarılamayabilir. Bankanın dijital PDF ekstresini deneyebilirsin.",
+  "pdfUnreadable": "PDF okunamadı. Başka bir dosya dene.",
+  "pdfLocked": "PDF şifre korumalı",
+  "pdfWrongPassword": "Şifre hatalı. Tekrar dene.",
+  "pdfEnterPassword": "Ekstreyi açmak için PDF şifresini gir (genellikle TCKN veya doğum yılı).",
+  "pdfPassword": "PDF şifresi",
+  "open": "Aç",
+  "notifTitle": "{label}: {name}",
+  "@notifTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDueToday": "Bugün ödeme günü",
+  "notifDueTomorrow": "Yarın ödeme günü",
+  "notifDueIn": "{count} gün sonra ödeme günü",
+  "@notifDueIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifBillDay": "Fatura günü",
+  "notifTrialBody": "İptal etmezsen {amount} ödemeye başlayacaksın.",
+  "@notifTrialBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTrialBodyVariable": "İptal etmezsen ödemeye başlayacaksın.",
+  "notifMonthTitle": "{month} özeti",
+  "@notifMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMonthVariable": "Bu ay {count} değişken fatura günü var.",
+  "@notifMonthVariable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifMonthFixed": "Bu ay {count} ödeme: {amounts}",
+  "@notifMonthFixed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMonthExtra": "+{count} değişken fatura",
+  "@notifMonthExtra": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifMonthDiff": "Geçen aya göre {amount}",
+  "@notifMonthDiff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannel": "Ödeme hatırlatmaları",
+  "notifChannelHint": "Yaklaşan abonelik ödemeleri için hatırlatmalar"
+}

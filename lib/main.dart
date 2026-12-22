@@ -8,7 +8,7 @@ import 'features/settings/data/settings_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('tr_TR');
+  await initializeDateFormatting();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(

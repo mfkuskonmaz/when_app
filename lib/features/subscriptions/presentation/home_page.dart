@@ -16,6 +16,7 @@ import 'subscription_form_page.dart';
 import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
 import 'widgets/template_picker_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 const _groupPadding = EdgeInsets.fromLTRB(20, 16, 20, 6);
 
@@ -48,7 +49,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         actions: [
           IconButton(
             key: const Key('import-statement-button'),
-            tooltip: 'Ekstreden bul',
+            tooltip: context.l10n.importTitle,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: () => context.push('/statement-import'),
           ),
@@ -56,7 +57,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),
+        error: (error, stack) => Center(child: Text(context.l10n.genericError('$error'))),
         data: (list) {
           if (list.isEmpty) return const _EmptyState();
 
@@ -65,7 +66,12 @@ class _HomePageState extends ConsumerState<HomePage> {
           final active = list.where((s) => s.isActive).toList();
           final paused = list.where((s) => !s.isActive).toList();
 
-          final categories = categoriesOf(list);
+          final categories = categoriesOf(list)
+            ..sort(
+              (a, b) => context.l10n
+                  .category(a)
+                  .compareTo(context.l10n.category(b)),
+            );
           final selectedCategory =
           categories.contains(_category) ? _category : null;
 
@@ -112,13 +118,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
-                    hintText: 'Abonelik ara',
+                    hintText: context.l10n.searchSubscriptions,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
                       icon: const Icon(Icons.close),
-                      tooltip: 'Temizle',
+                      tooltip: context.l10n.clear,
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _query = '');
@@ -137,7 +143,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: const Text('Tümü'),
+                          label: Text(context.l10n.all),
                           selected: selectedCategory == null,
                           onSelected: (_) => setState(() => _category = null),
                         ),
@@ -146,7 +152,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(c),
+                            label: Text(context.l10n.category(c)),
                             selected: selectedCategory == c,
                             onSelected: (_) => setState(() => _category = c),
                           ),
@@ -160,7 +166,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     paymentGroupFor(today, items[i].next) !=
                         paymentGroupFor(today, items[i - 1].next))
                   SectionTitle(
-                    paymentGroupFor(today, items[i].next).label,
+                    context.l10n.group(paymentGroupFor(today, items[i].next)),
                     padding: _groupPadding,
                   ),
                 StaggeredEntrance(
@@ -176,7 +182,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               ],
               if (filteredPaused.isNotEmpty) ...[
                 SectionTitle(
-                  'Duraklatılanlar (${filteredPaused.length})',
+                  context.l10n.pausedCount(filteredPaused.length),
                   padding: _groupPadding,
                 ),
                 for (var i = 0; i < filteredPaused.length; i++)
@@ -214,10 +220,10 @@ class _EmptyState extends StatelessWidget {
               color: theme.colorScheme.outline,
             ),
             const SizedBox(height: 16),
-            Text('Henüz abonelik yok', style: theme.textTheme.titleMedium),
+            Text(context.l10n.noSubscriptions, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'Sağ alttaki butonla ilk aboneliğini ekle.',
+              context.l10n.noSubscriptionsHint,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -231,13 +237,13 @@ class _EmptyState extends StatelessWidget {
                 }
               },
               icon: const Icon(Icons.bolt_outlined),
-              label: const Text('Şablondan hızlı ekle'),
+              label: Text(context.l10n.quickAddTemplate),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () => context.push('/statement-import'),
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text("Ekstre PDF'inden toplu ekle"),
+              label: Text(context.l10n.bulkAddStatement),
             ),
           ],
         ),
@@ -253,7 +259,7 @@ class _NoResults extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
       child: Text(
-        'Sonuç bulunamadı',
+        context.l10n.noResults,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyLarge,
       ),
@@ -296,7 +302,7 @@ class _AddButton extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Abonelik ekle',
+                  context.l10n.addSubscription,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(

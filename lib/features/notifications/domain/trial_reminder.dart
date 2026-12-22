@@ -1,5 +1,7 @@
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../subscriptions/domain/subscription.dart';
+import '../../subscriptions/domain/trial.dart';
 
 /// Deneme süresi bitmeden önce gönderilecek tek bir hatırlatma.
 class TrialReminder {
@@ -38,14 +40,11 @@ List<TrialReminder> upcomingTrialReminders({
 
 /// Deneme hatırlatmasının bildirim başlığı.
 String trialReminderTitle(int daysLeft, String name) {
-  if (daysLeft <= 0) return 'Deneme bugün bitiyor: $name';
-  if (daysLeft == 1) return 'Deneme yarın bitiyor: $name';
-  return 'Deneme $daysLeft gün sonra bitiyor: $name';
+  return currentL10n.notifTitle(trialLabel(daysLeft), name);
 }
 
 /// Deneme hatırlatmasının bildirim gövdesi.
 String trialReminderBody(Subscription s) {
-  if (s.isVariableAmount) return 'İptal etmezsen ödemeye başlayacaksın.';
-  return 'İptal etmezsen ${formatMoney(s.amount, s.currency)} '
-      'ödemeye başlayacaksın.';
+  if (s.isVariableAmount) return currentL10n.notifTrialBodyVariable;
+  return currentL10n.notifTrialBody(formatMoney(s.amount, s.currency));
 }

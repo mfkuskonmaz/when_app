@@ -49,6 +49,7 @@ Future<void> pumpApp(
   List<PriceChange> priceChanges = const [],
   Brightness platformBrightness = Brightness.light,
   bool biometricLock = false,
+  String? language = 'tr',
   BiometricAuthService? biometricAuth,
   List overrides = const [],
 }) async {
@@ -56,6 +57,7 @@ Future<void> pumpApp(
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   SharedPreferences.setMockInitialValues({
     if (biometricLock) 'biometric_lock': true,
+    'language': ?language,
   });
   final prefs = await SharedPreferences.getInstance();
   // Router global olduğu için testler arasında konum sıfırlanır.

@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:when_app/core/notifications/notification_service.dart';
 import 'package:when_app/core/time/today_provider.dart';
 import 'package:when_app/features/notifications/data/notification_providers.dart';
+import 'package:when_app/features/notifications/domain/reminder_schedule.dart';
+import 'package:when_app/features/settings/data/language_providers.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
 import 'package:when_app/features/subscriptions/domain/billing_period.dart';
@@ -15,6 +18,7 @@ import 'package:when_app/features/subscriptions/domain/subscription.dart';
 class _CountingService extends NotificationService {
   int calls = 0;
   bool? lastMonthlySummary;
+  String? lastTitle;
 
   @override
   Future<void> rescheduleAll(
@@ -25,6 +29,7 @@ class _CountingService extends NotificationService {
   }) async {
     calls++;
     lastMonthlySummary = monthlySummary;
+    lastTitle = reminderTitle(1, 'Netflix');
   }
 }
 
@@ -61,7 +66,10 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   });
 
-  tearDown(() => container.dispose());
+  tearDown(() {
+    container.dispose();
+    Intl.defaultLocale = null;
+  });
 
   Future<void> settle() async {
     await container.pump();
@@ -98,6 +106,13 @@ void main() {
     emit([_netflix.copyWith(isVariableAmount: true)]);
     await settle();
     expect(service.calls, 2);
+  });
+
+  test('dil değişince bildirimler yeni dilde yeniden planlanır', () async {
+    await container.read(languageProvider.notifier).set('de');
+    await settle();
+    expect(service.calls, 2);
+    expect(service.lastTitle, 'Zahlung morgen fällig: Netflix');
   });
 
   test('aylık özet ayarı değişince yeniden planlanır', () async {

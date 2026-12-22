@@ -1,4 +1,5 @@
 import '../../../core/utils/dates.dart';
+import '../../../l10n/l10n.dart';
 import 'subscription.dart';
 /// Deneme süresinin bitmesine kaç gün kaldığını döndürür.
 /// Deneme tarihi yoksa ya da geçmişse null döner.
@@ -14,7 +15,7 @@ int? trialDaysLeft(Subscription s, DateTime now) {
 /// Kalan güne göre rozet yazısını üretir.
 
 String trialLabel(int daysLeft) {
-  if (daysLeft <= 0) return 'Deneme bugün bitiyor';
-  if (daysLeft == 1) return 'Deneme yarın bitiyor';
-  return 'Deneme $daysLeft gün sonra bitiyor';
+  if (daysLeft <= 0) return currentL10n.trialEndsToday;
+  if (daysLeft == 1) return currentL10n.trialEndsTomorrow;
+  return currentL10n.trialEndsIn(daysLeft);
 }

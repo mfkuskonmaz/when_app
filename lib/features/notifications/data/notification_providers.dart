@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:when_app/features/settings/data/language_providers.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 
 import '../../../core/notifications/notification_service.dart';
@@ -18,6 +19,8 @@ final reminderSyncProvider = Provider<void>((ref) {
   final daysBefore = ref.watch(reminderDaysProvider);
   final monthlySummary = ref.watch(monthlySummaryNotificationProvider);
   ref.watch(todayProvider);
+  // Dil değişince planlı bildirimlerin metni de yenilenir.
+  ref.watch(appLocaleProvider);
 
   // Logo indirilmesi gibi bildirimi etkilemeyen değişikliklerde her şeyi
   // yeniden kurmamak için yalnızca ilgili alanlar karşılaştırılır.

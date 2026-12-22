@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/animated_money.dart';
 import '../../domain/home_summary.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Aylık toplamı öne çıkaran sayfa başı. Her para birimi ayrı satırdadır.
 class SummaryCard extends StatelessWidget {
@@ -15,9 +16,12 @@ class SummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final next = summary.nextInDays;
     final trials = summary.trialCount;
-    final subtitle = '${summary.activeCount} aktif abonelik'
-        '${trials == 0 ? '' : ' · $trials denemede'}'
-        '${next == null ? '' : ' · Sıradaki: ${daysLeftLabel(next)}'}';
+    final l10n = context.l10n;
+    final subtitle = [
+      l10n.activeCount(summary.activeCount),
+      if (trials > 0) l10n.inTrialCount(trials),
+      if (next != null) l10n.nextPayment(daysLeftLabel(next)),
+    ].join(' · ');
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -26,7 +30,7 @@ class SummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Aylık toplam',
+            context.l10n.monthlyTotal,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),

@@ -1,4 +1,5 @@
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../subscriptions/domain/billing_period.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
 import '../../subscriptions/domain/subscription.dart';
@@ -52,14 +53,18 @@ List<PaymentReminder> upcomingReminders({
 
 // Bildirim basligini, odemeye kac gun kala geldigine gore uretir.
 String reminderTitle(int daysBefore, String name){
-  if (daysBefore <= 0) return 'Bugün ödeme günü: $name';
-  if (daysBefore == 1) return 'Yarın ödeme günü: $name';
-  return '$daysBefore gün sonra ödeme günü: $name';
+  final l10n = currentL10n;
+  final label = daysBefore <= 0
+      ? l10n.notifDueToday
+      : daysBefore == 1
+          ? l10n.notifDueTomorrow
+          : l10n.notifDueIn(daysBefore);
+  return l10n.notifTitle(label, name);
 }
 
 /// Ödeme hatırlatmasının bildirim gövdesi.
 String paymentReminderBody(Subscription s, DateTime paymentDate) {
   final date = formatDate(paymentDate);
-  if (s.isVariableAmount) return 'Fatura günü · $date';
+  if (s.isVariableAmount) return '${currentL10n.notifBillDay} · $date';
   return '${formatMoney(s.amount, s.currency)} · $date';
 }

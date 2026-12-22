@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../settings/data/settings_providers.dart';
 import '../data/biometric_auth_service.dart';
+import '../../../l10n/l10n.dart';
 
 /// Biyometrik kilit açıkken uygulama içeriğini açılışta ve arka plandan
 /// dönüşte koruyan katman.
@@ -72,7 +73,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     try {
       final ok = await ref
           .read(biometricAuthServiceProvider)
-          .authenticate(reason: 'WhenApp kilidini açmak için doğrula');
+          .authenticate(reason: context.l10n.unlockReason);
       if (ok && mounted) {
         setState(() => _locked = false);
       }
@@ -131,17 +132,17 @@ class _LockScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text('WhenApp kilitli', style: theme.textTheme.headlineSmall),
+                Text(context.l10n.lockedTitle, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 8),
                 Text(
-                  'Devam etmek için parmak izi, yüz tanıma veya ekran kilidini doğrula.',
+                  context.l10n.lockedBody,
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
                 PrimaryButton(
                   key: const Key('unlock-button'),
-                  label: 'Kilidi aç',
+                  label: context.l10n.unlock,
                   onPressed: onUnlock,
                 ),
               ],

@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../notifications/data/notification_providers.dart';
 import '../../security/data/biometric_auth_service.dart';
+import '../data/language_providers.dart';
 import '../data/settings_providers.dart';
+import 'language_sheet.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/section_title.dart';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../l10n/l10n.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -23,21 +26,21 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ayarlar'),
+        title: Text(context.l10n.navSettings),
         automaticallyImplyLeading: false,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const SectionTitle('Bildirimler'),
+          SectionTitle(context.l10n.settingsNotifications),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Hatırlatma zamanı', style: theme.textTheme.titleMedium),
+                Text(context.l10n.settingsReminder, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                  'Ödeme gününden ne kadar önce, sabah 09:00\'da bildirim gelsin.',
+                  context.l10n.settingsReminderHint,
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
@@ -45,7 +48,7 @@ class SettingsPage extends ConsumerWidget {
                   showSelectedIcon: false,
                   segments: [
                     for (final d in ReminderDaysNotifier.options)
-                      ButtonSegment(value: d, label: Text(_label(d))),
+                      ButtonSegment(value: d, label: Text(_label(context.l10n, d))),
                   ],
                   selected: {days},
                   onSelectionChanged: (selection) {
@@ -59,9 +62,9 @@ class SettingsPage extends ConsumerWidget {
                 SwitchListTile(
                   key: const Key('monthly-summary-switch'),
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Aylık özet bildirimi'),
-                  subtitle: const Text(
-                    'Her ayın 1\'inde sabah 09:00\'da o ayki ödeme özetini gönder',
+                  title: Text(context.l10n.settingsMonthlySummary),
+                  subtitle: Text(
+                    context.l10n.settingsMonthlySummaryHint,
                   ),
                   value: monthlySummary,
                   onChanged: (v) async {
@@ -80,28 +83,28 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const SectionTitle('Görünüm'),
+          SectionTitle(context.l10n.settingsAppearance),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Tema', style: theme.textTheme.titleMedium),
+                Text(context.l10n.settingsTheme, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 SegmentedButton<ThemeMode>(
                   key: const Key('theme-mode-selector'),
                   showSelectedIcon: false,
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ThemeMode.system,
-                      label: Text('Sistem'),
+                      label: Text(context.l10n.themeSystem),
                     ),
                     ButtonSegment(
                       value: ThemeMode.light,
-                      label: Text('Açık'),
+                      label: Text(context.l10n.themeLight),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      label: Text('Koyu'),
+                      label: Text(context.l10n.themeDark),
                     ),
                   ],
                   selected: {themeMode},
@@ -109,33 +112,46 @@ class SettingsPage extends ConsumerWidget {
                     ref.read(themeModeProvider.notifier).set(selection.first);
                   },
                 ),
+                const SizedBox(height: 16),
+                const Divider(),
+                ListTile(
+                  key: const Key('language-tile'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.settingsLanguage),
+                  subtitle: Text(
+                    appLanguages[ref.watch(languageProvider)] ??
+                        context.l10n.systemLanguage,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => showLanguageSheet(context),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const SectionTitle('Logolar'),
+          SectionTitle(context.l10n.settingsLogos),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('İnternetten logo bul'),
-              subtitle: const Text(
-                'Listede olmayan servislerin logosu internetten indirilir',
+              title: Text(context.l10n.settingsLogoLookup),
+              subtitle: Text(
+                context.l10n.settingsLogoLookupHint,
               ),
               value: logoLookup == true,
               onChanged: (v) => ref.read(logoLookupProvider.notifier).set(v),
             ),
           ),
           const SizedBox(height: 24),
-          const SectionTitle('Güvenlik'),
+          SectionTitle(context.l10n.settingsSecurity),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: SwitchListTile(
               key: const Key('biometric-lock-switch'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Biyometrik kilit'),
-              subtitle: const Text(
-                'Uygulamayı parmak izi, yüz tanıma veya ekran kilidiyle koru',
+              title: Text(context.l10n.settingsBiometric),
+              subtitle: Text(
+                context.l10n.settingsBiometricHint,
               ),
               value: biometricLock,
               onChanged: (v) => _toggleBiometricLock(context, ref, v),
@@ -143,12 +159,12 @@ class SettingsPage extends ConsumerWidget {
           ),
           if (kDebugMode) ...[
             const SizedBox(height: 24),
-            const SectionTitle('Geliştirici'),
+            SectionTitle(context.l10n.settingsDeveloper),
             AppCard(
               child: FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
                 icon: const Icon(Icons.notifications_active_outlined),
-                label: const Text('Test bildirimi gönder'),
+                label: Text(context.l10n.sendTestNotification),
                 onPressed: () async {
                   final service = ref.read(notificationServiceProvider);
                   await service.requestPermission();
@@ -162,7 +178,8 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  static String _label(int days) => days == 0 ? 'Aynı gün' : '$days gün';
+  static String _label(AppLocalizations l10n, int days) =>
+      days == 0 ? l10n.sameDay : l10n.daysShort(days);
 
   static Future<void> _toggleBiometricLock(
     BuildContext context,
@@ -177,9 +194,9 @@ class SettingsPage extends ConsumerWidget {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Bu cihazda biyometrik kilit veya ekran kilidi bulunamadı.',
+                  context.l10n.biometricUnavailable,
                 ),
               ),
             );
@@ -192,8 +209,8 @@ class SettingsPage extends ConsumerWidget {
     try {
       verified = await auth.authenticate(
         reason: enable
-            ? 'Biyometrik kilidi açmak için doğrula'
-            : 'Biyometrik kilidi kapatmak için doğrula',
+            ? currentL10n.biometricEnableReason
+            : currentL10n.biometricDisableReason,
       );
     } finally {
       ref.read(biometricPromptActiveProvider.notifier).set(false);

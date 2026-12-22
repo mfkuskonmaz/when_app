@@ -9,6 +9,7 @@ import '../../logos/presentation/subscription_avatar.dart';
 import '../../subscriptions/data/providers.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
 import '../../subscriptions/domain/subscription.dart';
+import '../../../l10n/l10n.dart';
 
 class CalendarPage extends ConsumerStatefulWidget {
   const CalendarPage({super.key});
@@ -61,17 +62,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Takvim'),
+        title: Text(context.l10n.navCalendar),
         automaticallyImplyLeading: false,
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Bir hata oluştu: $error')),
+        error: (error, stack) => Center(child: Text(context.l10n.genericError('$error'))),
         data: (all) {
           final selectedPayments = _paymentsOn(all, _selectedDay);
           final totals = _monthTotals(all, _focusedDay);
           final totalsText = totals.isEmpty
-              ? 'Ödeme yok'
+              ? context.l10n.noPayments
               : totals.entries
               .map((e) => formatMoney(e.value, e.key))
               .join(' · ');
@@ -114,12 +115,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Önceki ay',
+                      tooltip: context.l10n.previousMonth,
                       icon: const Icon(Icons.chevron_left_rounded),
                       onPressed: () => _changeMonth(-1),
                     ),
                     IconButton(
-                      tooltip: 'Sonraki ay',
+                      tooltip: context.l10n.nextMonth,
                       icon: const Icon(Icons.chevron_right_rounded),
                       onPressed: () => _changeMonth(1),
                     ),
@@ -132,7 +133,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   padding: const EdgeInsets.all(8),
                   child:
               TableCalendar<Subscription>(
-                locale: 'tr_TR',
+                locale: currentLanguage,
                 firstDay: _firstDay,
                 lastDay: _lastDay,
                 focusedDay: _focusedDay,
@@ -204,7 +205,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Text(
-                          'Bu gün ödeme yok',
+                          context.l10n.noPaymentsOnDay,
                           style: theme.textTheme.bodyMedium
                               ?.copyWith(color: muted),
                         ),
@@ -236,7 +237,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                                         style: theme.textTheme.titleMedium,
                                       ),
                                       Text(
-                                        s.period.label,
+                                        context.l10n.period(s.period),
                                         style: theme.textTheme.bodySmall,
                                       ),
                                     ],

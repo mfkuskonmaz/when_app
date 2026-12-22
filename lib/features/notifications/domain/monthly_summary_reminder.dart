@@ -1,4 +1,5 @@
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
 import '../../subscriptions/domain/subscription.dart';
 
@@ -62,30 +63,22 @@ _MonthBreakdown _calculateMonth(
   );
 }
 
-String _capitalizeTr(String text) {
-  if (text.isEmpty) return text;
-  final first = text[0];
-  final upper = first == 'i'
-      ? 'İ'
-      : first == 'ı'
-          ? 'I'
-          : first.toUpperCase();
-  return '$upper${text.substring(1)}';
-}
-
 String _buildBody(_MonthBreakdown current, _MonthBreakdown previous) {
+  final l10n = currentL10n;
   if (current.totals.isEmpty) {
-    return 'Bu ay ${current.variableCount} değişken fatura günü var.';
+    return l10n.notifMonthVariable(current.variableCount);
   }
 
   final amountsText = current.totals.entries
       .map((e) => formatMoney(e.value, e.key))
       .join(' · ');
 
-  final buf = StringBuffer('Bu ay ${current.fixedCount} ödeme: $amountsText');
+  final buf = StringBuffer(
+    l10n.notifMonthFixed(current.fixedCount, amountsText),
+  );
 
   if (current.variableCount > 0) {
-    buf.write(' (+${current.variableCount} değişken fatura)');
+    buf.write(' (${l10n.notifMonthExtra(current.variableCount)})');
   }
 
   // Tek para biriminde geçen ayla kıyaslanabiliyorsa farkı ekle.
@@ -96,7 +89,8 @@ String _buildBody(_MonthBreakdown current, _MonthBreakdown previous) {
     final diff = current.totals[currency]! - previous.totals[currency]!;
     if (diff.abs() >= 0.01) {
       final sign = diff > 0 ? '+' : '-';
-      buf.write(' · Geçen aya göre $sign${formatMoney(diff.abs(), currency)}');
+      final amount = '$sign${formatMoney(diff.abs(), currency)}';
+      buf.write(' · ${l10n.notifMonthDiff(amount)}');
     }
   }
 
@@ -136,7 +130,7 @@ List<MonthlySummaryReminder> upcomingMonthlySummaries(
     result.add(
       MonthlySummaryReminder(
         remindAt: remindAt,
-        title: '${_capitalizeTr(formatMonth(monthDate))} özeti',
+        title: currentL10n.notifMonthTitle(formatMonth(monthDate)),
         body: _buildBody(current, previous),
       ),
     );
