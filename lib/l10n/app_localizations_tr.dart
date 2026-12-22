@@ -596,4 +596,94 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get notifChannelHint =>
       'Yaklaşan abonelik ödemeleri için hatırlatmalar';
+
+  @override
+  String get settingsData => 'Veriler';
+
+  @override
+  String get backupAction => 'Yedekle';
+
+  @override
+  String get backupHint =>
+      'Abonelikleri, fiyat geçmişini ve görselleri dosyaya kaydet. Dosya şifrelenmez.';
+
+  @override
+  String get backupSaved => 'Yedek kaydedildi';
+
+  @override
+  String get backupFailed => 'Dosya kaydedilemedi, tekrar dene.';
+
+  @override
+  String get restoreAction => 'Geri yükle';
+
+  @override
+  String get restoreHint => 'Daha önce aldığın yedek dosyasını seç';
+
+  @override
+  String get restoreTitle => 'Yedek geri yüklensin mi?';
+
+  @override
+  String restoreFound(int count, String date) {
+    return '$date tarihli yedekte $count abonelik var.';
+  }
+
+  @override
+  String restoreReplaces(int count) {
+    return 'Şu anda kayıtlı $count abonelik kalıcı olarak silinecek ve yerine yedektekiler gelecek.';
+  }
+
+  @override
+  String restoreDone(int count) {
+    return '$count abonelik geri yüklendi';
+  }
+
+  @override
+  String get restoreInvalid => 'Bu dosya geçerli bir WhenApp yedeği değil.';
+
+  @override
+  String get restoreNewer =>
+      'Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelle.';
+
+  @override
+  String get restoreFailed =>
+      'Geri yüklenemedi. Mevcut aboneliklerin değişmedi.';
+
+  @override
+  String get csvAction => 'Excel için dışa aktar';
+
+  @override
+  String get csvHint => 'Abonelik listesini CSV olarak kaydet';
+
+  @override
+  String get csvSaved => 'Liste kaydedildi';
+
+  @override
+  String get csvPeriod => 'Dönem';
+
+  @override
+  String get csvTrialEnd => 'Deneme bitişi';
+
+  @override
+  String get csvStatus => 'Durum';
+
+  @override
+  String get csvActive => 'Aktif';
+
+  @override
+  String get totalCurrency => 'Toplam para birimi';
+
+  @override
+  String get totalCurrencySeparate => 'Ayrı ayrı göster';
+
+  @override
+  String get totalCurrencyHint =>
+      'Birim seçersen güncel kur internetten alınır. Aboneliklerin gönderilmez.';
+
+  @override
+  String rateNote(String date) {
+    return '$date kuruyla çevrildi';
+  }
+
+  @override
+  String get rateFailed => 'Kur alınamadı, tutarlar ayrı gösteriliyor';
 }

@@ -17,6 +17,7 @@ import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
 import 'widgets/template_picker_sheet.dart';
 import '../../../l10n/l10n.dart';
+import '../../currency/data/currency_providers.dart';
 
 const _groupPadding = EdgeInsets.fromLTRB(20, 16, 20, 6);
 
@@ -99,7 +100,10 @@ class _HomePageState extends ConsumerState<HomePage> {
               .toList()
             ..sort((a, b) => a.next.compareTo(b.next));
 
-          final summary = buildHomeSummary(list, today);
+          final summary = buildHomeSummary(
+            ref.watch(totalsViewProvider).converted ?? list,
+            today,
+          );
 
           // Sıralı belirme yalnızca ilk veri gelişinde oynar; arama/filtre
           // sırasında yeniden oynamaz.

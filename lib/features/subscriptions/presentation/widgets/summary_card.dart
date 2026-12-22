@@ -4,6 +4,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/animated_money.dart';
 import '../../domain/home_summary.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../currency/presentation/rate_note.dart';
 
 /// Aylık toplamı öne çıkaran sayfa başı. Her para birimi ayrı satırdadır.
 class SummaryCard extends StatelessWidget {
@@ -37,6 +38,7 @@ class SummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           for (final e in summary.monthlyTotals.entries)
             _AmountLine(amount: e.value, currency: e.key),
+          const RateNote(),
           const SizedBox(height: 8),
           Text(
             subtitle,

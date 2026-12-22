@@ -10,6 +10,7 @@ import 'package:when_app/core/notifications/notification_service.dart';
 import 'package:when_app/features/logos/data/logo_fetcher.dart';
 import 'package:when_app/features/logos/data/logo_providers.dart';
 import 'package:when_app/features/notifications/data/notification_providers.dart';
+import 'package:when_app/features/currency/data/currency_providers.dart';
 import 'package:when_app/features/security/data/biometric_auth_service.dart';
 import 'package:when_app/features/settings/data/settings_providers.dart';
 import 'package:when_app/features/subscriptions/data/providers.dart';
@@ -51,7 +52,9 @@ Future<void> pumpApp(
   Brightness platformBrightness = Brightness.light,
   bool biometricLock = false,
   String? language = 'tr',
+  String? totalCurrency,
   BiometricAuthService? biometricAuth,
+  RatesFetcher? ratesFetcher,
   List overrides = const [],
 }) async {
   tester.platformDispatcher.platformBrightnessTestValue = platformBrightness;
@@ -59,6 +62,7 @@ Future<void> pumpApp(
   SharedPreferences.setMockInitialValues({
     if (biometricLock) 'biometric_lock': true,
     'language': ?language,
+    'total_currency': ?totalCurrency,
   });
   final prefs = await SharedPreferences.getInstance();
   // Router global olduğu için testler arasında konum sıfırlanır.
@@ -75,6 +79,10 @@ Future<void> pumpApp(
         ),
         biometricAuthServiceProvider.overrideWithValue(
           biometricAuth ?? _DefaultBiometricAuthService(),
+        ),
+        // Testler gerçek kur servisine çıkmaz.
+        ratesFetcherProvider.overrideWithValue(
+          ratesFetcher ?? () async => throw StateError('kur yok'),
         ),
         ...overrides,
       ],

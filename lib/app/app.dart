@@ -5,6 +5,7 @@ import '../core/time/today_provider.dart';
 import '../features/logos/data/logo_providers.dart';
 import '../features/notifications/data/notification_providers.dart';
 import '../features/security/presentation/app_lock_gate.dart';
+import '../features/currency/data/currency_providers.dart';
 import '../features/settings/data/language_providers.dart';
 import '../features/settings/data/settings_providers.dart';
 import '../l10n/l10n.dart';
@@ -23,7 +24,10 @@ class _WhenAppState extends ConsumerState<WhenApp>
   // Uygulama arka planda gece yarısını geçerse "kaç gün kaldı" bilgileri
   // öne gelince yenilenir.
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onResume: () => ref.read(todayProvider.notifier).refresh(),
+    onResume: () {
+      ref.read(todayProvider.notifier).refresh();
+      ref.read(exchangeRatesProvider.notifier).refreshIfStale();
+    },
   );
 
   @override

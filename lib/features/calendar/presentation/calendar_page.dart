@@ -10,6 +10,8 @@ import '../../subscriptions/data/providers.dart';
 import '../../subscriptions/domain/payment_schedule.dart';
 import '../../subscriptions/domain/subscription.dart';
 import '../../../l10n/l10n.dart';
+import '../../currency/data/currency_providers.dart';
+import '../../currency/presentation/rate_note.dart';
 
 class CalendarPage extends ConsumerStatefulWidget {
   const CalendarPage({super.key});
@@ -70,7 +72,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         error: (error, stack) => Center(child: Text(context.l10n.genericError('$error'))),
         data: (all) {
           final selectedPayments = _paymentsOn(all, _selectedDay);
-          final totals = _monthTotals(all, _focusedDay);
+          final totals = _monthTotals(
+            ref.watch(totalsViewProvider).converted ?? all,
+            _focusedDay,
+          );
           final totalsText = totals.isEmpty
               ? context.l10n.noPayments
               : totals.entries
@@ -111,6 +116,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                             totalsText,
                             style: theme.textTheme.headlineMedium,
                           ),
+                          const RateNote(),
                         ],
                       ),
                     ),

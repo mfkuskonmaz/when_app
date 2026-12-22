@@ -11,6 +11,8 @@ import '../../subscriptions/domain/price_change.dart';
 import '../domain/spending_stats.dart';
 import 'category_colors.dart';
 import '../../../l10n/l10n.dart';
+import '../../currency/data/currency_providers.dart';
+import '../../currency/presentation/rate_note.dart';
 
 class StatsPage extends ConsumerStatefulWidget {
   const StatsPage({super.key});
@@ -46,14 +48,24 @@ String? _selectedCurrency;
             child: Text(context.l10n.statsEmpty),
           );
         }
-        final currency = currencies.contains(_selectedCurrency)
-            ? _selectedCurrency!
-            : currencies.first;
+        // Tek birimde toplam açıksa ilk seçenek hepsinin toplamıdır (null).
+        final converted = ref.watch(totalsViewProvider).converted;
+        final selected = currencies.contains(_selectedCurrency)
+            ? _selectedCurrency
+            : converted == null
+                ? currencies.first
+                : null;
+        final currency = selected ?? ref.watch(totalCurrencyProvider)!;
 
         return _StatsContent(
-          currencies: currencies,
+          options: [if (converted != null) null, ...currencies],
+          selected: selected,
           currency: currency,
-          summary: summarize(active, currency, now: ref.watch(todayProvider)),
+          summary: summarize(
+            selected == null ? converted! : active,
+            currency,
+            now: ref.watch(todayProvider),
+          ),
           onCurrencyChanged: (value) =>
               setState(() => _selectedCurrency = value),
         );
@@ -65,16 +77,19 @@ String? _selectedCurrency;
 
 class _StatsContent extends StatelessWidget {
 const _StatsContent({
-required this.currencies,
+required this.options,
+required this.selected,
 required this.currency,
 required this.summary,
 required this.onCurrencyChanged,
 });
 
-final List<String> currencies;
+/// Seçilebilen birimler; null, tek birime çevrilmiş toplamdır.
+final List<String?> options;
+final String? selected;
 final String currency;
 final SpendingSummary summary;
-final ValueChanged<String> onCurrencyChanged;
+final ValueChanged<String?> onCurrencyChanged;
 
 @override
 Widget build(BuildContext context) {
@@ -93,13 +108,17 @@ String shareAt(int i) {
   return ListView(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
     children: [
-      if (currencies.length > 1) ...[
-        SegmentedButton<String>(
+      if (options.length > 1) ...[
+        SegmentedButton<String?>(
           showSelectedIcon: false,
           segments: [
-            for (final c in currencies) ButtonSegment(value: c, label: Text(c)),
+            for (final c in options)
+              ButtonSegment(
+                value: c,
+                label: Text(c ?? context.l10n.all),
+              ),
           ],
-          selected: {currency},
+          selected: {selected},
           onSelectionChanged: (selection) =>
               onCurrencyChanged(selection.first),
         ),
@@ -122,6 +141,7 @@ String shareAt(int i) {
                 style: theme.textTheme.displaySmall,
               ),
             ),
+            if (selected == null) const RateNote(),
             const SizedBox(height: 4),
             Text(
               context.l10n.yearlyAmount(

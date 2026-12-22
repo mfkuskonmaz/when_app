@@ -17,6 +17,7 @@ import '../../logos/presentation/subscription_avatar.dart';
 import '../../scan/data/scan_providers.dart';
 import '../../scan/domain/bill_parser.dart';
 import '../../scan/domain/scanned_bill.dart';
+import '../../currency/domain/exchange_rates.dart';
 import '../../settings/data/language_providers.dart';
 import '../../settings/data/settings_providers.dart';
 import '../data/providers.dart';
@@ -32,7 +33,6 @@ import '../../../l10n/l10n.dart';
 
 // WhenApp uygulamasının abonelik ekleme ve düzenleme ekranını (SubscriptionFormPage) oluşturuyor.
 
-const _currencies = ['TRY', 'USD', 'EUR', 'GBP'];
 const _categories = [
   'Eğlence',
   'Müzik',
@@ -110,7 +110,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     );
     _period = s?.period ?? t?.period ?? BillingPeriod.monthly;
     _currency = s?.currency ??
-        (t != null && _currencies.contains(t.currency) ? t.currency!
+        (t != null && supportedCurrencies.contains(t.currency) ? t.currency!
             : ref.read(homeCountryProvider).currency);
     _category = s?.category ??
         (t != null && _categories.contains(t.category)
@@ -315,7 +315,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
       filled.add('amount');
     }
     setState(() {
-      if (bill.currency != null && _currencies.contains(bill.currency)) {
+      if (bill.currency != null && supportedCurrencies.contains(bill.currency)) {
         _currency = bill.currency!;
         filled.add('currency');
       }
@@ -364,7 +364,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
     }
     _nameController.text = template.name;
     setState(() {
-      _currency = _currencies.contains(template.currency)
+      _currency = supportedCurrencies.contains(template.currency)
           ? template.currency!
           : ref.read(homeCountryProvider).currency;
       _category = _categories.contains(template.category)
@@ -706,7 +706,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                         fillColor: _fieldHighlight(context, 'currency'),
                       ),
                       items: [
-                        for (final c in _currencies)
+                        for (final c in supportedCurrencies)
                           DropdownMenuItem(value: c, child: Text(c)),
                       ],
                       onChanged: (value) => setState(() => _currency = value!),

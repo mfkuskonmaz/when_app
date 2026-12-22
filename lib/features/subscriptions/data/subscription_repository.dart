@@ -7,6 +7,11 @@ import '../domain/icon_source.dart';
 import '../domain/price_change.dart';
 import '../domain/subscription.dart';
 
+typedef RestoredSubscription = ({
+  Subscription subscription,
+  List<PriceChange> changes,
+});
+
 class SubscriptionRepository {
   SubscriptionRepository(this._db, {DateTime Function()? clock})
       : _clock = clock ?? DateTime.now;
@@ -114,6 +119,29 @@ class SubscriptionRepository {
             ..where((t) => t.subscriptionId.equals(id)))
           .go();
       await (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
+    });
+  }
+
+  /// Bütün kayıtları tek işlemde siler ve yerine [items] ekler. Kimlikler
+  /// yeniden verilir; hata olursa eski kayıtlar korunur.
+  Future<void> replaceAll(List<RestoredSubscription> items) {
+    return _db.transaction(() async {
+      await _db.delete(_db.priceChanges).go();
+      await _db.delete(_db.subscriptions).go();
+      for (final item in items) {
+        final id = await add(item.subscription);
+        for (final c in item.changes) {
+          await _db.into(_db.priceChanges).insert(
+                PriceChangesCompanion.insert(
+                  subscriptionId: id,
+                  oldAmount: c.oldAmount,
+                  newAmount: c.newAmount,
+                  currency: c.currency,
+                  changedAt: c.changedAt,
+                ),
+              );
+        }
+      }
     });
   }
 

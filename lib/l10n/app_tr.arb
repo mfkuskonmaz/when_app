@@ -322,5 +322,62 @@
     }
   },
   "notifChannel": "Ödeme hatırlatmaları",
-  "notifChannelHint": "Yaklaşan abonelik ödemeleri için hatırlatmalar"
+  "notifChannelHint": "Yaklaşan abonelik ödemeleri için hatırlatmalar",
+  "settingsData": "Veriler",
+  "backupAction": "Yedekle",
+  "backupHint": "Abonelikleri, fiyat geçmişini ve görselleri dosyaya kaydet. Dosya şifrelenmez.",
+  "backupSaved": "Yedek kaydedildi",
+  "backupFailed": "Dosya kaydedilemedi, tekrar dene.",
+  "restoreAction": "Geri yükle",
+  "restoreHint": "Daha önce aldığın yedek dosyasını seç",
+  "restoreTitle": "Yedek geri yüklensin mi?",
+  "restoreFound": "{date} tarihli yedekte {count} abonelik var.",
+  "@restoreFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreReplaces": "Şu anda kayıtlı {count} abonelik kalıcı olarak silinecek ve yerine yedektekiler gelecek.",
+  "@restoreReplaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreDone": "{count} abonelik geri yüklendi",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreInvalid": "Bu dosya geçerli bir WhenApp yedeği değil.",
+  "restoreNewer": "Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelle.",
+  "restoreFailed": "Geri yüklenemedi. Mevcut aboneliklerin değişmedi.",
+  "csvAction": "Excel için dışa aktar",
+  "csvHint": "Abonelik listesini CSV olarak kaydet",
+  "csvSaved": "Liste kaydedildi",
+  "csvPeriod": "Dönem",
+  "csvTrialEnd": "Deneme bitişi",
+  "csvStatus": "Durum",
+  "csvActive": "Aktif",
+  "totalCurrency": "Toplam para birimi",
+  "totalCurrencySeparate": "Ayrı ayrı göster",
+  "totalCurrencyHint": "Birim seçersen güncel kur internetten alınır. Aboneliklerin gönderilmez.",
+  "rateNote": "{date} kuruyla çevrildi",
+  "@rateNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rateFailed": "Kur alınamadı, tutarlar ayrı gösteriliyor"
 }

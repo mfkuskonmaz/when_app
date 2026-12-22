@@ -651,4 +651,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifChannelHint => 'Reminders for upcoming subscription payments';
+
+  @override
+  String get settingsData => 'Data';
+
+  @override
+  String get backupAction => 'Back up';
+
+  @override
+  String get backupHint =>
+      'Save subscriptions, price history and images to a file. The file is not encrypted.';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupFailed => 'Could not save the file. Try again.';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get restoreHint => 'Choose a backup file you saved earlier';
+
+  @override
+  String get restoreTitle => 'Restore this backup?';
+
+  @override
+  String restoreFound(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The backup from $date has $count subscriptions.',
+      one: 'The backup from $date has $count subscription.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreReplaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The $count subscriptions you have now will be permanently deleted and replaced.',
+      one:
+          'The $count subscription you have now will be permanently deleted and replaced.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions restored',
+      one: '$count subscription restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreInvalid => 'This file is not a valid WhenApp backup.';
+
+  @override
+  String get restoreNewer =>
+      'This backup was made with a newer version. Update the app first.';
+
+  @override
+  String get restoreFailed =>
+      'Could not restore. Your current subscriptions are unchanged.';
+
+  @override
+  String get csvAction => 'Export for Excel';
+
+  @override
+  String get csvHint => 'Save the subscription list as CSV';
+
+  @override
+  String get csvSaved => 'List saved';
+
+  @override
+  String get csvPeriod => 'Period';
+
+  @override
+  String get csvTrialEnd => 'Trial end';
+
+  @override
+  String get csvStatus => 'Status';
+
+  @override
+  String get csvActive => 'Active';
+
+  @override
+  String get totalCurrency => 'Currency for totals';
+
+  @override
+  String get totalCurrencySeparate => 'Show separately';
+
+  @override
+  String get totalCurrencyHint =>
+      'If you choose a currency, current rates are fetched online. Your subscriptions are not sent.';
+
+  @override
+  String rateNote(String date) {
+    return 'Converted at $date rates';
+  }
+
+  @override
+  String get rateFailed => 'Could not get rates; amounts are shown separately';
 }

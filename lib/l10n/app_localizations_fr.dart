@@ -664,4 +664,116 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notifChannelHint =>
       'Rappels des prochains paiements d’abonnements';
+
+  @override
+  String get settingsData => 'Données';
+
+  @override
+  String get backupAction => 'Sauvegarder';
+
+  @override
+  String get backupHint =>
+      'Enregistrez abonnements, historique des prix et images dans un fichier. Le fichier n’est pas chiffré.';
+
+  @override
+  String get backupSaved => 'Sauvegarde enregistrée';
+
+  @override
+  String get backupFailed => 'Impossible d’enregistrer le fichier. Réessayez.';
+
+  @override
+  String get restoreAction => 'Restaurer';
+
+  @override
+  String get restoreHint => 'Choisissez un fichier de sauvegarde existant';
+
+  @override
+  String get restoreTitle => 'Restaurer cette sauvegarde ?';
+
+  @override
+  String restoreFound(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La sauvegarde du $date contient $count abonnements.',
+      one: 'La sauvegarde du $date contient $count abonnement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreReplaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vos $count abonnements actuels seront définitivement supprimés et remplacés.',
+      one:
+          'Votre abonnement actuel ($count) sera définitivement supprimé et remplacé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abonnements restaurés',
+      one: '$count abonnement restauré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreInvalid =>
+      'Ce fichier n’est pas une sauvegarde WhenApp valide.';
+
+  @override
+  String get restoreNewer =>
+      'Cette sauvegarde provient d’une version plus récente. Mettez d’abord l’app à jour.';
+
+  @override
+  String get restoreFailed =>
+      'Échec de la restauration. Vos abonnements actuels sont inchangés.';
+
+  @override
+  String get csvAction => 'Exporter pour Excel';
+
+  @override
+  String get csvHint => 'Enregistrez la liste des abonnements en CSV';
+
+  @override
+  String get csvSaved => 'Liste enregistrée';
+
+  @override
+  String get csvPeriod => 'Période';
+
+  @override
+  String get csvTrialEnd => 'Fin de l’essai';
+
+  @override
+  String get csvStatus => 'Statut';
+
+  @override
+  String get csvActive => 'Actif';
+
+  @override
+  String get totalCurrency => 'Devise des totaux';
+
+  @override
+  String get totalCurrencySeparate => 'Afficher séparément';
+
+  @override
+  String get totalCurrencyHint =>
+      'Si vous choisissez une devise, les taux sont récupérés en ligne. Vos abonnements ne sont pas envoyés.';
+
+  @override
+  String rateNote(String date) {
+    return 'Converti au taux du $date';
+  }
+
+  @override
+  String get rateFailed =>
+      'Taux indisponibles, les montants sont affichés séparément';
 }

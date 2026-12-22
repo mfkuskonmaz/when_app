@@ -655,4 +655,116 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notifChannelHint => 'Erinnerungen an anstehende Abo-Zahlungen';
+
+  @override
+  String get settingsData => 'Daten';
+
+  @override
+  String get backupAction => 'Sichern';
+
+  @override
+  String get backupHint =>
+      'Abos, Preisverlauf und Bilder in einer Datei speichern. Die Datei ist nicht verschlüsselt.';
+
+  @override
+  String get backupSaved => 'Sicherung gespeichert';
+
+  @override
+  String get backupFailed =>
+      'Datei konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get restoreAction => 'Wiederherstellen';
+
+  @override
+  String get restoreHint => 'Eine zuvor gespeicherte Sicherungsdatei wählen';
+
+  @override
+  String get restoreTitle => 'Sicherung wiederherstellen?';
+
+  @override
+  String restoreFound(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die Sicherung vom $date enthält $count Abos.',
+      one: 'Die Sicherung vom $date enthält $count Abo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreReplaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deine $count aktuellen Abos werden endgültig gelöscht und ersetzt.',
+      one: 'Dein aktuelles Abo ($count) wird endgültig gelöscht und ersetzt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Abos wiederhergestellt',
+      one: '$count Abo wiederhergestellt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreInvalid =>
+      'Diese Datei ist keine gültige WhenApp-Sicherung.';
+
+  @override
+  String get restoreNewer =>
+      'Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.';
+
+  @override
+  String get restoreFailed =>
+      'Wiederherstellung fehlgeschlagen. Deine aktuellen Abos sind unverändert.';
+
+  @override
+  String get csvAction => 'Für Excel exportieren';
+
+  @override
+  String get csvHint => 'Abo-Liste als CSV speichern';
+
+  @override
+  String get csvSaved => 'Liste gespeichert';
+
+  @override
+  String get csvPeriod => 'Zeitraum';
+
+  @override
+  String get csvTrialEnd => 'Ende des Probeabos';
+
+  @override
+  String get csvStatus => 'Status';
+
+  @override
+  String get csvActive => 'Aktiv';
+
+  @override
+  String get totalCurrency => 'Währung für Summen';
+
+  @override
+  String get totalCurrencySeparate => 'Getrennt anzeigen';
+
+  @override
+  String get totalCurrencyHint =>
+      'Wählst du eine Währung, werden aktuelle Kurse aus dem Internet geladen. Deine Abos werden nicht gesendet.';
+
+  @override
+  String rateNote(String date) {
+    return 'Umgerechnet zum Kurs vom $date';
+  }
+
+  @override
+  String get rateFailed =>
+      'Kurse nicht verfügbar, Beträge werden getrennt angezeigt';
 }

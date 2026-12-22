@@ -1165,6 +1165,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yaklaşan abonelik ödemeleri için hatırlatmalar'**
   String get notifChannelHint;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veriler'**
+  String get settingsData;
+
+  /// No description provided for @backupAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekle'**
+  String get backupAction;
+
+  /// No description provided for @backupHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelikleri, fiyat geçmişini ve görselleri dosyaya kaydet. Dosya şifrelenmez.'**
+  String get backupHint;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek kaydedildi'**
+  String get backupSaved;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya kaydedilemedi, tekrar dene.'**
+  String get backupFailed;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yükle'**
+  String get restoreAction;
+
+  /// No description provided for @restoreHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha önce aldığın yedek dosyasını seç'**
+  String get restoreHint;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek geri yüklensin mi?'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihli yedekte {count} abonelik var.'**
+  String restoreFound(int count, String date);
+
+  /// No description provided for @restoreReplaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anda kayıtlı {count} abonelik kalıcı olarak silinecek ve yerine yedektekiler gelecek.'**
+  String restoreReplaces(int count);
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} abonelik geri yüklendi'**
+  String restoreDone(int count);
+
+  /// No description provided for @restoreInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya geçerli bir WhenApp yedeği değil.'**
+  String get restoreInvalid;
+
+  /// No description provided for @restoreNewer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelle.'**
+  String get restoreNewer;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri yüklenemedi. Mevcut aboneliklerin değişmedi.'**
+  String get restoreFailed;
+
+  /// No description provided for @csvAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel için dışa aktar'**
+  String get csvAction;
+
+  /// No description provided for @csvHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Abonelik listesini CSV olarak kaydet'**
+  String get csvHint;
+
+  /// No description provided for @csvSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste kaydedildi'**
+  String get csvSaved;
+
+  /// No description provided for @csvPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem'**
+  String get csvPeriod;
+
+  /// No description provided for @csvTrialEnd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Deneme bitişi'**
+  String get csvTrialEnd;
+
+  /// No description provided for @csvStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get csvStatus;
+
+  /// No description provided for @csvActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get csvActive;
+
+  /// No description provided for @totalCurrency.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam para birimi'**
+  String get totalCurrency;
+
+  /// No description provided for @totalCurrencySeparate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı ayrı göster'**
+  String get totalCurrencySeparate;
+
+  /// No description provided for @totalCurrencyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim seçersen güncel kur internetten alınır. Aboneliklerin gönderilmez.'**
+  String get totalCurrencyHint;
+
+  /// No description provided for @rateNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} kuruyla çevrildi'**
+  String rateNote(String date);
+
+  /// No description provided for @rateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur alınamadı, tutarlar ayrı gösteriliyor'**
+  String get rateFailed;
 }
 
 class _AppLocalizationsDelegate

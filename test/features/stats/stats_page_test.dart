@@ -77,7 +77,7 @@ void main() {
     ]) {
       expect(find.text(t), findsOneWidget);
     }
-    expect(find.byType(AppCard), findsNWidgets(5));
+    expect(find.byType(AppCard), findsNWidgets(6));
   });
 
   testWidgets('tüm abonelikler denemedeyse boş grafik yerine açıklama görünür',

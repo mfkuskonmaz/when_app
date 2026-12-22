@@ -664,4 +664,117 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notifChannelHint =>
       'Recordatorios de los próximos pagos de suscripciones';
+
+  @override
+  String get settingsData => 'Datos';
+
+  @override
+  String get backupAction => 'Hacer copia';
+
+  @override
+  String get backupHint =>
+      'Guarda suscripciones, historial de precios e imágenes en un archivo. El archivo no se cifra.';
+
+  @override
+  String get backupSaved => 'Copia guardada';
+
+  @override
+  String get backupFailed =>
+      'No se ha podido guardar el archivo. Inténtalo de nuevo.';
+
+  @override
+  String get restoreAction => 'Restaurar';
+
+  @override
+  String get restoreHint => 'Elige una copia que hayas guardado antes';
+
+  @override
+  String get restoreTitle => '¿Restaurar esta copia?';
+
+  @override
+  String restoreFound(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La copia del $date contiene $count suscripciones.',
+      one: 'La copia del $date contiene $count suscripción.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreReplaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Tus $count suscripciones actuales se eliminarán de forma permanente y se sustituirán.',
+      one:
+          'Tu suscripción actual ($count) se eliminará de forma permanente y se sustituirá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suscripciones restauradas',
+      one: '$count suscripción restaurada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreInvalid =>
+      'Este archivo no es una copia válida de WhenApp.';
+
+  @override
+  String get restoreNewer =>
+      'Esta copia se hizo con una versión más reciente. Actualiza la app primero.';
+
+  @override
+  String get restoreFailed =>
+      'No se ha podido restaurar. Tus suscripciones actuales no han cambiado.';
+
+  @override
+  String get csvAction => 'Exportar para Excel';
+
+  @override
+  String get csvHint => 'Guarda la lista de suscripciones en CSV';
+
+  @override
+  String get csvSaved => 'Lista guardada';
+
+  @override
+  String get csvPeriod => 'Periodo';
+
+  @override
+  String get csvTrialEnd => 'Fin de la prueba';
+
+  @override
+  String get csvStatus => 'Estado';
+
+  @override
+  String get csvActive => 'Activa';
+
+  @override
+  String get totalCurrency => 'Moneda de los totales';
+
+  @override
+  String get totalCurrencySeparate => 'Mostrar por separado';
+
+  @override
+  String get totalCurrencyHint =>
+      'Si eliges una moneda, se obtienen los tipos de cambio de internet. Tus suscripciones no se envían.';
+
+  @override
+  String rateNote(String date) {
+    return 'Convertido con el tipo del $date';
+  }
+
+  @override
+  String get rateFailed =>
+      'No se han podido obtener los tipos; los importes se muestran por separado';
 }

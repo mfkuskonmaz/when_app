@@ -7,6 +7,10 @@ import '../data/language_providers.dart';
 import '../data/settings_providers.dart';
 import 'language_sheet.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/choice_sheet.dart';
+import '../../backup/presentation/backup_card.dart';
+import '../../currency/data/currency_providers.dart';
+import '../../currency/domain/exchange_rates.dart';
 import '../../../core/widgets/section_title.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +26,7 @@ class SettingsPage extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final logoLookup = ref.watch(logoLookupProvider);
     final biometricLock = ref.watch(biometricLockProvider);
+    final totalCurrency = ref.watch(totalCurrencyProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -123,7 +128,29 @@ class SettingsPage extends ConsumerWidget {
                         context.l10n.systemLanguage,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showLanguageSheet(context),
+                  onTap: () => showLanguageSheet(context, ref),
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('total-currency-tile'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.totalCurrency),
+                  subtitle: Text(
+                    '${totalCurrency ?? context.l10n.totalCurrencySeparate}\n'
+                    '${context.l10n.totalCurrencyHint}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => showChoiceSheet<String?>(
+                    context,
+                    title: (context) => context.l10n.totalCurrency,
+                    options: (context) => {
+                      null: context.l10n.totalCurrencySeparate,
+                      for (final c in supportedCurrencies) c: c,
+                    },
+                    selected: totalCurrency,
+                    onSelected: ref.read(totalCurrencyProvider.notifier).set,
+                    keyOf: (c) => Key('total-currency-${c ?? 'separate'}'),
+                  ),
                 ),
               ],
             ),
@@ -157,6 +184,9 @@ class SettingsPage extends ConsumerWidget {
               onChanged: (v) => _toggleBiometricLock(context, ref, v),
             ),
           ),
+          const SizedBox(height: 24),
+          SectionTitle(context.l10n.settingsData),
+          const BackupCard(),
           if (kDebugMode) ...[
             const SizedBox(height: 24),
             SectionTitle(context.l10n.settingsDeveloper),
