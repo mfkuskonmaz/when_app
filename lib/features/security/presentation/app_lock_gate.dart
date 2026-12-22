@@ -21,6 +21,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   late bool _locked;
   bool _authenticating = false;
+  bool _lockedOut = false;
 
   @override
   void initState() {
@@ -71,12 +72,18 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     _authenticating = true;
     ref.read(biometricPromptActiveProvider.notifier).set(true);
     try {
-      final ok = await ref
+      final outcome = await ref
           .read(biometricAuthServiceProvider)
           .authenticate(reason: context.l10n.unlockReason);
-      if (ok && mounted) {
-        setState(() => _locked = false);
-      }
+      if (!mounted) return;
+      setState(() {
+        _lockedOut = outcome == AuthOutcome.lockedOut;
+        // Telefonun ekran kilidi kaldırıldıysa doğrulanacak bir şey kalmaz;
+        // kullanıcı kendi verisinin dışında kalmasın diye uygulama açılır.
+        if (outcome == AuthOutcome.success || outcome == AuthOutcome.notSetUp) {
+          _locked = false;
+        }
+      });
     } finally {
       _authenticating = false;
       if (mounted) {
@@ -93,15 +100,16 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     return Stack(
       children: [
         Offstage(offstage: showLock, child: widget.child),
-        if (showLock) _LockScreen(onUnlock: _authenticate),
+        if (showLock) _LockScreen(onUnlock: _authenticate, lockedOut: _lockedOut),
       ],
     );
   }
 }
 
 class _LockScreen extends StatelessWidget {
-  const _LockScreen({required this.onUnlock});
+  const _LockScreen({required this.onUnlock, required this.lockedOut});
 
+  final bool lockedOut;
   final VoidCallback onUnlock;
 
   @override
@@ -135,7 +143,9 @@ class _LockScreen extends StatelessWidget {
                 Text(context.l10n.lockedTitle, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 8),
                 Text(
-                  context.l10n.lockedBody,
+                  lockedOut
+                      ? context.l10n.biometricLockedOut
+                      : context.l10n.lockedBody,
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),

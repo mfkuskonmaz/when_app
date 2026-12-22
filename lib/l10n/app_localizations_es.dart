@@ -485,6 +485,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este dispositivo no tiene bloqueo biométrico ni de pantalla.';
 
   @override
+  String get biometricNotSetUp =>
+      'Tu teléfono no tiene huella, rostro ni bloqueo de pantalla configurados. Añádelos primero en los ajustes del teléfono.';
+
+  @override
+  String get biometricLockedOut =>
+      'Demasiados intentos fallidos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get biometricFailed =>
+      'No se ha podido verificar. Inténtalo de nuevo.';
+
+  @override
   String get biometricEnableReason =>
       'Verifica tu identidad para activar el bloqueo biométrico';
 

@@ -187,27 +187,21 @@ class SettingsPage extends ConsumerWidget {
     bool enable,
   ) async {
     final auth = ref.read(biometricAuthServiceProvider);
-    if (enable) {
-      final supported = await auth.isAvailable();
-      if (!supported) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  context.l10n.biometricUnavailable,
-                ),
-              ),
-            );
-        }
-        return;
-      }
+    void show(String message) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    if (enable && !await auth.isAvailable()) {
+      show(currentL10n.biometricUnavailable);
+      return;
     }
     ref.read(biometricPromptActiveProvider.notifier).set(true);
-    final bool verified;
+    final AuthOutcome outcome;
     try {
-      verified = await auth.authenticate(
+      outcome = await auth.authenticate(
         reason: enable
             ? currentL10n.biometricEnableReason
             : currentL10n.biometricDisableReason,
@@ -215,8 +209,22 @@ class SettingsPage extends ConsumerWidget {
     } finally {
       ref.read(biometricPromptActiveProvider.notifier).set(false);
     }
-    if (verified) {
-      await ref.read(biometricLockProvider.notifier).set(enable);
+    switch (outcome) {
+      case AuthOutcome.success:
+        await ref.read(biometricLockProvider.notifier).set(enable);
+      case AuthOutcome.notSetUp:
+        // Telefonda kilit kalmadıysa ayar yine de kapatılabilsin.
+        if (enable) {
+          show(currentL10n.biometricNotSetUp);
+        } else {
+          await ref.read(biometricLockProvider.notifier).set(false);
+        }
+      case AuthOutcome.lockedOut:
+        show(currentL10n.biometricLockedOut);
+      case AuthOutcome.failed:
+        show(currentL10n.biometricFailed);
+      case AuthOutcome.canceled:
+        break;
     }
   }
 }

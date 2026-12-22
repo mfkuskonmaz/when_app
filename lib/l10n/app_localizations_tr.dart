@@ -452,6 +452,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazda biyometrik kilit veya ekran kilidi bulunamadı.';
 
   @override
+  String get biometricNotSetUp =>
+      'Telefonunda parmak izi, yüz tanıma veya ekran kilidi tanımlı değil. Önce telefonun ayarlarından ekle.';
+
+  @override
+  String get biometricLockedOut =>
+      'Çok fazla hatalı deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get biometricFailed => 'Doğrulanamadı, tekrar dene.';
+
+  @override
   String get biometricEnableReason => 'Biyometrik kilidi açmak için doğrula';
 
   @override

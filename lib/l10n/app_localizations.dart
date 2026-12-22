@@ -926,6 +926,24 @@ abstract class AppLocalizations {
   /// **'Bu cihazda biyometrik kilit veya ekran kilidi bulunamadı.'**
   String get biometricUnavailable;
 
+  /// No description provided for @biometricNotSetUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonunda parmak izi, yüz tanıma veya ekran kilidi tanımlı değil. Önce telefonun ayarlarından ekle.'**
+  String get biometricNotSetUp;
+
+  /// No description provided for @biometricLockedOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla hatalı deneme yapıldı. Biraz bekleyip tekrar dene.'**
+  String get biometricLockedOut;
+
+  /// No description provided for @biometricFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulanamadı, tekrar dene.'**
+  String get biometricFailed;
+
   /// No description provided for @biometricEnableReason.
   ///
   /// In tr, this message translates to:

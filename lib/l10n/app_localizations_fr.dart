@@ -485,6 +485,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun verrouillage biométrique ou d’écran n’est configuré sur cet appareil.';
 
   @override
+  String get biometricNotSetUp =>
+      'Aucune empreinte, aucun visage ni verrouillage d’écran n’est configuré sur votre téléphone. Ajoutez-en d’abord dans ses réglages.';
+
+  @override
+  String get biometricLockedOut =>
+      'Trop de tentatives échouées. Patientez un instant, puis réessayez.';
+
+  @override
+  String get biometricFailed => 'Échec de la vérification. Réessayez.';
+
+  @override
   String get biometricEnableReason =>
       'Confirmez votre identité pour activer le verrouillage biométrique';
 

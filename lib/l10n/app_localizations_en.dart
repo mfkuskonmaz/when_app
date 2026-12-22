@@ -478,6 +478,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No biometric or screen lock is set up on this device.';
 
   @override
+  String get biometricNotSetUp =>
+      'No fingerprint, face or screen lock is set up on your phone. Add one in your phone’s settings first.';
+
+  @override
+  String get biometricLockedOut =>
+      'Too many failed attempts. Wait a moment and try again.';
+
+  @override
+  String get biometricFailed => 'Could not verify. Try again.';
+
+  @override
   String get biometricEnableReason => 'Verify to turn on biometric lock';
 
   @override

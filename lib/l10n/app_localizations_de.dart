@@ -479,6 +479,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf diesem Gerät ist keine biometrische Sperre oder Displaysperre eingerichtet.';
 
   @override
+  String get biometricNotSetUp =>
+      'Auf deinem Handy ist kein Fingerabdruck, Gesicht oder Displaysperre eingerichtet. Richte dies zuerst in den Handy-Einstellungen ein.';
+
+  @override
+  String get biometricLockedOut =>
+      'Zu viele Fehlversuche. Warte kurz und versuche es erneut.';
+
+  @override
+  String get biometricFailed =>
+      'Bestätigung fehlgeschlagen. Versuche es erneut.';
+
+  @override
   String get biometricEnableReason =>
       'Bestätige, um die biometrische Sperre einzuschalten';
 

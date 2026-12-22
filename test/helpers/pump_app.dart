@@ -39,7 +39,8 @@ class _DefaultBiometricAuthService implements BiometricAuthService {
   Future<bool> isAvailable() async => true;
 
   @override
-  Future<bool> authenticate({required String reason}) async => true;
+  Future<AuthOutcome> authenticate({required String reason}) async =>
+      AuthOutcome.success;
 }
 
 /// Uygulamayı test override'ları ile açar ve oturumu bekler.
