@@ -20,7 +20,10 @@ class NotificationService {
   // eskidiği için yalnızca sonuncusu yapılır.
   final _queue = LatestOnlyQueue();
 
-  static const _channelId = 'payment_reminders';
+  // Android bir kanalın sesini sonradan değiştirtmez; ses değişirse kanal
+  // kimliği de yenilenmeli ve eskisi [_oldChannelId] olarak silinmeli.
+  static const _channelId = 'payment_reminders_v2';
+  static const _oldChannelId = 'payment_reminders';
 // static const _daysBefore = 1;
   // Uygulama açılmadığı sürece bildirimler yenilenemediği için ufku geniş tutuyoruz:
   // haftalıkta ~3 ay, aylıkta 1 yıl, yıllıkta 3 yıl.
@@ -41,13 +44,16 @@ class NotificationService {
     }
   }
 
-  static const _details = NotificationDetails(
+  @visibleForTesting
+  static const details = NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
       'Ödeme hatırlatmaları',
       channelDescription: 'Yaklaşan abonelik ödemeleri için hatırlatmalar',
       importance: Importance.high,
       priority: Priority.high,
+      // android/app/src/main/res/raw/whenapp_bildirim.wav
+      sound: RawResourceAndroidNotificationSound('whenapp_bildirim'),
     ),
   );
 
@@ -59,6 +65,10 @@ class NotificationService {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
     );
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.deleteNotificationChannel(channelId: _oldChannelId);
     _initialized = true;
   }
 
@@ -159,7 +169,7 @@ class NotificationService {
           body: e.body,
           // Tek seferlik bir an olduğu için UTC olarak vermek yeterli.
           scheduledDate: tz.TZDateTime.from(e.remindAt, tz.UTC),
-          notificationDetails: _details,
+          notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
@@ -176,7 +186,7 @@ class NotificationService {
       id: 999999,
       title: 'WhenApp test',
       body: 'Bildirimler çalışıyor',
-      notificationDetails: _details,
+      notificationDetails: details,
     );
     await _plugin.zonedSchedule(
       id: 999998,
@@ -186,7 +196,7 @@ class NotificationService {
         DateTime.now().add(const Duration(minutes: 1)),
         tz.UTC,
       ),
-      notificationDetails: _details,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
     final pending = await _plugin.pendingNotificationRequests();
