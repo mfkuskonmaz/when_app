@@ -3,6 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:when_app/app/app_colors.dart';
 import 'package:when_app/app/theme.dart';
 
+double _contrast(Color a, Color b) {
+  final x = a.computeLuminance() + 0.05;
+  final y = b.computeLuminance() + 0.05;
+  return x > y ? x / y : y / x;
+}
+
 void main() {
   test('urgencyFor eşikleri', () {
     expect(urgencyFor(0), Urgency.near);
@@ -12,14 +18,30 @@ void main() {
     expect(urgencyFor(8), Urgency.far);
   });
 
-  test('her iki temada AppColors var ve gradyan 3 renkli', () {
+  test('her iki temada metin karşıtlığı en az 4.5', () {
     for (final t in [AppTheme.light, AppTheme.dark]) {
       final c = t.extension<AppColors>()!;
-      expect(c.primaryGradient.colors, const [
-        Color(0xFF1E1B4B),
-        Color(0xFF4F46E5),
-        Color(0xFF8B5CF6),
-      ]);
+      final s = t.colorScheme;
+      for (final bg in [t.scaffoldBackgroundColor, c.surfaceCard]) {
+        for (final fg in [
+          s.primary,
+          s.onSurface,
+          s.onSurfaceVariant,
+          s.tertiary,
+          s.error,
+          c.positive,
+        ]) {
+          expect(_contrast(fg, bg), greaterThanOrEqualTo(4.5),
+              reason: '${t.brightness} $fg / $bg');
+        }
+      }
+      for (final u in Urgency.values) {
+        expect(_contrast(c.urgencyFg(u), c.urgencyBg(u)),
+            greaterThanOrEqualTo(4.5), reason: '${t.brightness} $u');
+      }
+      expect(_contrast(s.onPrimary, s.primary), greaterThanOrEqualTo(4.5));
+      expect(_contrast(s.onSecondaryContainer, s.secondaryContainer),
+          greaterThanOrEqualTo(4.5));
     }
   });
 

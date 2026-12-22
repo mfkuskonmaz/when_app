@@ -111,7 +111,7 @@ void main() {
   testWidgets('tarama butonu yeni kayıtta görünür', (tester) async {
     await _pumpScanForm(tester);
     expect(find.byKey(const Key('scan-button')), findsOneWidget);
-    expect(find.text('📷 Faturayı tara'), findsOneWidget);
+    expect(find.text('Faturayı tara'), findsOneWidget);
   });
 
   testWidgets('tarama butonu düzenleme modunda görünmez', (tester) async {

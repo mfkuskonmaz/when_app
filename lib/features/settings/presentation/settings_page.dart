@@ -5,6 +5,7 @@ import '../../notifications/data/notification_providers.dart';
 import '../../security/data/biometric_auth_service.dart';
 import '../data/settings_providers.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/section_title.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +29,7 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SectionTitle('Bildirimler'),
+          const SectionTitle('Bildirimler'),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,6 +42,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 SegmentedButton<int>(
+                  showSelectedIcon: false,
                   segments: [
                     for (final d in ReminderDaysNotifier.options)
                       ButtonSegment(value: d, label: Text(_label(d))),
@@ -78,7 +80,7 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _SectionTitle('Görünüm'),
+          const SectionTitle('Görünüm'),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,6 +89,7 @@ class SettingsPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 SegmentedButton<ThemeMode>(
                   key: const Key('theme-mode-selector'),
+                  showSelectedIcon: false,
                   segments: const [
                     ButtonSegment(
                       value: ThemeMode.system,
@@ -110,7 +113,7 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _SectionTitle('Logolar'),
+          const SectionTitle('Logolar'),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: SwitchListTile(
@@ -124,7 +127,7 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _SectionTitle('Güvenlik'),
+          const SectionTitle('Güvenlik'),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: SwitchListTile(
@@ -140,7 +143,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           if (kDebugMode) ...[
             const SizedBox(height: 24),
-            _SectionTitle('Geliştirici'),
+            const SectionTitle('Geliştirici'),
             AppCard(
               child: FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
@@ -198,26 +201,5 @@ class SettingsPage extends ConsumerWidget {
     if (verified) {
       await ref.read(biometricLockProvider.notifier).set(enable);
     }
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
   }
 }

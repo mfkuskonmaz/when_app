@@ -33,7 +33,7 @@ class InitialAvatar extends AvatarSource {
 }
 
 const _palette = <Color>[
-  Color(0xFF4F46E5),
+  Color(0xFF2563EB),
   Color(0xFF8B5CF6),
   Color(0xFF0EA5E9),
   Color(0xFF10B981),

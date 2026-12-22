@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../../../app/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../logos/presentation/subscription_avatar.dart';
@@ -77,65 +76,61 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               .map((e) => formatMoney(e.value, e.key))
               .join(' · ');
 
-          final colors = context.appColors;
           final scheme = theme.colorScheme;
-          const onGradient = Colors.white;
+          final muted = scheme.onSurfaceVariant;
+          final dayStyle = theme.textTheme.bodyMedium!;
+          final weekdayStyle = theme.textTheme.labelMedium!.copyWith(
+            color: muted,
+          );
+          final weekdayHeight =
+              MediaQuery.textScalerOf(context).scale(weekdayStyle.fontSize!) *
+                      1.6 +
+                  8;
 
-          return Column(
+          return SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
             children: [
               // table_calendar'ın kendi başlığı eski Material gerektirdiği
-              // için başlığı ve ay toplamını gradyan kartta çiziyoruz.
+              // için başlığı ve ay toplamını biz çiziyoruz.
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: colors.primaryGradient,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 14),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            IconButton(
-                              tooltip: 'Önceki ay',
-                              color: onGradient,
-                              icon: const Icon(Icons.chevron_left),
-                              onPressed: () => _changeMonth(-1),
-                            ),
-                            Expanded(
-                              child: Text(
-                                formatMonth(_focusedDay),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.titleMedium
-                                    ?.copyWith(color: onGradient),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Sonraki ay',
-                              color: onGradient,
-                              icon: const Icon(Icons.chevron_right),
-                              onPressed: () => _changeMonth(1),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            totalsText,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: onGradient,
-                              fontWeight: FontWeight.w700,
-                            ),
+                padding: const EdgeInsets.fromLTRB(20, 0, 8, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatMonth(_focusedDay),
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(color: muted),
                           ),
-                        ),
-                      ],
+                          Text(
+                            totalsText,
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    IconButton(
+                      tooltip: 'Önceki ay',
+                      icon: const Icon(Icons.chevron_left_rounded),
+                      onPressed: () => _changeMonth(-1),
+                    ),
+                    IconButton(
+                      tooltip: 'Sonraki ay',
+                      icon: const Icon(Icons.chevron_right_rounded),
+                      onPressed: () => _changeMonth(1),
+                    ),
+                  ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: AppCard(
+                  padding: const EdgeInsets.all(8),
+                  child:
               TableCalendar<Subscription>(
                 locale: 'tr_TR',
                 firstDay: _firstDay,
@@ -145,21 +140,38 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 calendarFormat: CalendarFormat.month,
                 availableCalendarFormats: const {CalendarFormat.month: 'Ay'},
                 headerVisible: false,
+                // Dikey kaydırma sayfaya kalır, yatay kaydırma ay değiştirir.
+                availableGestures: AvailableGestures.horizontalSwipe,
+                daysOfWeekHeight: weekdayHeight,
+                rowHeight: 48,
+                daysOfWeekStyle: DaysOfWeekStyle(
+                  weekdayStyle: weekdayStyle,
+                  weekendStyle: weekdayStyle,
+                ),
                 calendarStyle: CalendarStyle(
+                  defaultTextStyle: dayStyle,
+                  weekendTextStyle: dayStyle,
+                  outsideTextStyle: dayStyle.copyWith(
+                    color: muted.withValues(alpha: 0.6),
+                  ),
+                  selectedTextStyle: dayStyle.copyWith(
+                    color: scheme.onPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                   selectedDecoration: BoxDecoration(
                     color: scheme.primary,
                     shape: BoxShape.circle,
                   ),
                   todayDecoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.15),
+                    color: scheme.secondaryContainer,
                     shape: BoxShape.circle,
                   ),
-                  todayTextStyle: TextStyle(
-                    color: scheme.primary,
+                  todayTextStyle: dayStyle.copyWith(
+                    color: scheme.onSecondaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
-                  markerDecoration: const BoxDecoration(
-                    color: Color(0xFF8B5CF6),
+                  markerDecoration: BoxDecoration(
+                    color: scheme.tertiary,
                     shape: BoxShape.circle,
                   ),
                   markersMaxCount: 3,
@@ -176,20 +188,30 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   setState(() => _focusedDay = focused);
                 },
               ),
+                ),
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     formatDate(_selectedDay),
-                    style: theme.textTheme.labelLarge,
+                    style: theme.textTheme.titleMedium,
                   ),
                 ),
               ),
-              Expanded(
-                child: selectedPayments.isEmpty
-                    ? const Center(child: Text('Bu gün ödeme yok'))
+              selectedPayments.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          'Bu gün ödeme yok',
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: muted),
+                        ),
+                      )
                     : ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         itemCount: selectedPayments.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -230,8 +252,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                           );
                         },
                       ),
-              ),
             ],
+            ),
           );
         },
       ),

@@ -32,7 +32,7 @@ void main() {
     await pumpApp(tester, biometricLock: false, biometricAuth: auth);
 
     expect(find.byKey(const Key('app-lock-screen')), findsNothing);
-    expect(find.text('Merhaba 👋'), findsOneWidget);
+    expect(find.text('WhenApp'), findsOneWidget);
     expect(auth.calls, 0);
   });
 
@@ -44,7 +44,7 @@ void main() {
 
     expect(auth.calls, 1);
     expect(find.byKey(const Key('app-lock-screen')), findsNothing);
-    expect(find.text('Merhaba 👋'), findsOneWidget);
+    expect(find.text('WhenApp'), findsOneWidget);
   });
 
   testWidgets('doğrulama başarısızsa kilit ekranı kalır, Kilidi aç ile açılır', (
@@ -55,14 +55,14 @@ void main() {
 
     expect(find.byKey(const Key('app-lock-screen')), findsOneWidget);
     expect(find.text('WhenApp kilitli'), findsOneWidget);
-    expect(find.text('Merhaba 👋').hitTestable(), findsNothing);
+    expect(find.text('WhenApp').hitTestable(), findsNothing);
 
     await tester.tap(find.byKey(const Key('unlock-button')));
     await tester.pumpAndSettle();
 
     expect(auth.calls, 2);
     expect(find.byKey(const Key('app-lock-screen')), findsNothing);
-    expect(find.text('Merhaba 👋'), findsOneWidget);
+    expect(find.text('WhenApp'), findsOneWidget);
   });
 
   testWidgets('uygulama arka plana gidip dönünce yeniden kilitlenir', (

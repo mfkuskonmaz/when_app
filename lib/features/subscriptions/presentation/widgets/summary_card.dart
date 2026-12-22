@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/animated_money.dart';
 import '../../domain/home_summary.dart';
 
-/// Gradyan arka planlı aylık toplam kartı. Her para birimi ayrı satırdadır.
+/// Aylık toplamı öne çıkaran sayfa başı. Her para birimi ayrı satırdadır.
 class SummaryCard extends StatelessWidget {
   const SummaryCard({super.key, required this.summary});
 
@@ -21,20 +20,15 @@ class SummaryCard extends StatelessWidget {
         '${next == null ? '' : ' · Sıradaki: ${daysLeftLabel(next)}'}';
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: context.appColors.primaryGradient,
-        borderRadius: BorderRadius.circular(22),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Aylık toplam',
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           for (final e in summary.monthlyTotals.entries)
@@ -43,7 +37,7 @@ class SummaryCard extends StatelessWidget {
           Text(
             subtitle,
             style: theme.textTheme.bodyMedium
-                ?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -66,10 +60,7 @@ class _AmountLine extends StatelessWidget {
       child: AnimatedMoney(
         value: amount,
         currency: currency,
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
+        style: Theme.of(context).textTheme.displaySmall,
       ),
     );
   }

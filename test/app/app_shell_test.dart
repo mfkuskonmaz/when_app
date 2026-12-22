@@ -28,6 +28,6 @@ void main() {
     await pumpApp(tester);
     expect(find.byTooltip('Takvim'), findsNothing);
     expect(find.byTooltip('Özet'), findsNothing);
-    expect(find.text('Merhaba 👋'), findsOneWidget);
+    expect(find.text('WhenApp'), findsOneWidget);
   });
 }

@@ -6,7 +6,7 @@ void main() {
   testWidgets('abonelik yoksa boş durum gösterilir', (tester) async {
     await pumpApp(tester);
 
-    expect(find.text('Merhaba 👋'), findsOneWidget);
+    expect(find.text('WhenApp'), findsOneWidget);
     expect(find.text('Henüz abonelik yok'), findsOneWidget);
   });
 }

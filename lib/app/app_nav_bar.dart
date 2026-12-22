@@ -30,7 +30,8 @@ class AppNavBar extends StatelessWidget {
 
     return Material(
       color: navTheme.backgroundColor ?? scheme.surface,
-      elevation: 3,
+      elevation: 0,
+      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -143,9 +144,10 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 4),
               AnimatedDefaultTextStyle(
                 duration: duration,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(
                   fontSize: 12,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  letterSpacing: 0,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
                 ),
                 child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -3,18 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/app_colors.dart';
 import '../../../core/time/today_provider.dart';
 import '../../../core/utils/dates.dart';
 import '../data/providers.dart';
 import '../domain/home_summary.dart';
+import '../domain/payment_group.dart';
 import '../domain/payment_schedule.dart';
 import '../domain/subscription_filter.dart';
+import '../../../core/widgets/section_title.dart';
 import '../../../core/widgets/staggered_entrance.dart';
 import 'subscription_form_page.dart';
 import 'widgets/subscription_card.dart';
 import 'widgets/summary_card.dart';
 import 'widgets/template_picker_sheet.dart';
+
+const _groupPadding = EdgeInsets.fromLTRB(20, 16, 20, 6);
 
 class HomePage extends ConsumerStatefulWidget { // BURADA ARAMA GEÇMİŞİNİ SAKLIYORUZ !!!
   const HomePage({super.key});
@@ -41,7 +44,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Merhaba 👋'),
+        title: const Text('WhenApp'),
         actions: [
           IconButton(
             key: const Key('import-statement-button'),
@@ -97,7 +100,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           final playEntrance = !_entrancePlayed;
           _entrancePlayed = true;
 
-          return Column(
+          // Üst kısım listeyle birlikte kayar; ödemelere daha çok yer kalır.
+          return ListView(
+            padding: const EdgeInsets.only(bottom: 88),
             children: [
               if (summary.monthlyTotals.isNotEmpty)
                 SummaryCard(summary: summary),
@@ -118,9 +123,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                         _searchController.clear();
                         setState(() => _query = '');
                       },
-                    ),
-                    border: const OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                   ),
                 ),
@@ -152,42 +154,39 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ],
                   ),
                 ),
-              Expanded(
-                child: items.isEmpty && filteredPaused.isEmpty
-                    ? const _NoResults()
-                    : ListView(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      StaggeredEntrance(
-                        index: i,
-                        play: playEntrance,
-                        child: SubscriptionCard(
-                          subscription: items[i].sub,
-                          nextDate: items[i].next,
-                          daysLeft: daysBetween(today, items[i].next),
-                        ),
-                      ),
-                    if (filteredPaused.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                        child: Text(
-                          'Duraklatılanlar (${filteredPaused.length})',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                      for (var i = 0; i < filteredPaused.length; i++)
-                        StaggeredEntrance(
-                          index: items.length + i,
-                          play: playEntrance,
-                          child: SubscriptionCard(
-                            subscription: filteredPaused[i],
-                          ),
-                        ),
-                    ],
-                  ],
+              if (items.isEmpty && filteredPaused.isEmpty) const _NoResults(),
+              for (var i = 0; i < items.length; i++) ...[
+                if (i == 0 ||
+                    paymentGroupFor(today, items[i].next) !=
+                        paymentGroupFor(today, items[i - 1].next))
+                  SectionTitle(
+                    paymentGroupFor(today, items[i].next).label,
+                    padding: _groupPadding,
+                  ),
+                StaggeredEntrance(
+                  key: ValueKey('entrance-${items[i].sub.id}'),
+                  index: i,
+                  play: playEntrance,
+                  child: SubscriptionCard(
+                    subscription: items[i].sub,
+                    nextDate: items[i].next,
+                    daysLeft: daysBetween(today, items[i].next),
+                  ),
                 ),
-              ),
+              ],
+              if (filteredPaused.isNotEmpty) ...[
+                SectionTitle(
+                  'Duraklatılanlar (${filteredPaused.length})',
+                  padding: _groupPadding,
+                ),
+                for (var i = 0; i < filteredPaused.length; i++)
+                  StaggeredEntrance(
+                    key: ValueKey('entrance-${filteredPaused[i].id}'),
+                    index: items.length + i,
+                    play: playEntrance,
+                    child: SubscriptionCard(subscription: filteredPaused[i]),
+                  ),
+              ],
             ],
           );
         },
@@ -251,9 +250,11 @@ class _NoResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
       child: Text(
         'Sonuç bulunamadı',
+        textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyLarge,
       ),
     );
@@ -268,6 +269,8 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final instant = MediaQuery.disableAnimationsOf(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(17),
     );
@@ -277,34 +280,31 @@ class _AddButton extends StatelessWidget {
       transitionDuration:
           instant ? Duration.zero : const Duration(milliseconds: 400),
       closedShape: shape,
-      closedElevation: 6,
-      closedColor: Colors.transparent,
-      openColor: Theme.of(context).scaffoldBackgroundColor,
+      closedElevation: 3,
+      closedColor: scheme.primary,
+      openColor: theme.scaffoldBackgroundColor,
       openBuilder: (context, _) => const SubscriptionFormPage(),
-      closedBuilder: (context, open) => DecoratedBox(
+      closedBuilder: (context, open) => InkWell(
         key: const Key('add-fab'),
-        decoration: BoxDecoration(
-          gradient: context.appColors.primaryGradient,
-          borderRadius: BorderRadius.circular(17),
-        ),
-        child: InkWell(
-          onTap: open,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.add, color: Colors.white),
-                SizedBox(width: 8),
-                Text(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, color: scheme.onPrimary),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
                   'Abonelik ekle',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.onPrimary,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

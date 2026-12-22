@@ -89,14 +89,11 @@ class _TemplatePickerSheetState extends State<_TemplatePickerSheet> {
                           setState(() => _query = '');
                         },
                       ),
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(14)),
-                ),
               ),
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),

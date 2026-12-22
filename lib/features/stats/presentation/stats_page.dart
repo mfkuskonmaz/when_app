@@ -1,3 +1,4 @@
+import '../../../app/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../core/utils/formatters.dart';
 import '../../subscriptions/data/providers.dart';
 import '../../subscriptions/domain/price_change.dart';
 import '../domain/spending_stats.dart';
+import 'category_colors.dart';
 
 class StatsPage extends ConsumerStatefulWidget {
   const StatsPage({super.key});
@@ -29,7 +31,7 @@ String? _selectedCurrency;
       ),
       body: subscriptions.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error,stack) => Center(child: Text('Bir hata olustu: $error')),
+        error: (error,stack) => Center(child: Text('Bir hata oluştu: $error')),
       data: (all) {
         final active = all.where((s) => s.isActive).toList();
         final currencies = active
@@ -80,14 +82,19 @@ final theme = Theme.of(context);
 final entries = summary.byCategory.entries.toList()
 ..sort((a, b) => b.value.compareTo(a.value));
 
-// Dilimler A paletinden sırayla renklenir.
-Color colorAt(int i) => chartPalette[i % chartPalette.length];
+final muted = theme.colorScheme.onSurfaceVariant;
+Color colorAt(int i) => categoryColor(entries[i].key, theme.brightness);
+String shareAt(int i) {
+  final share = entries[i].value / summary.monthlyTotal * 100;
+  return share < 1 ? '<%1' : '%${share.round()}';
+}
 
   return ListView(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
     children: [
       if (currencies.length > 1) ...[
         SegmentedButton<String>(
+          showSelectedIcon: false,
           segments: [
             for (final c in currencies) ButtonSegment(value: c, label: Text(c)),
           ],
@@ -97,29 +104,37 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
         ),
         const SizedBox(height: 16),
       ],
-      Row(
-        children: [
-          Expanded(
-            child: _SummaryCard(
-              title: 'Aylık',
-              value: formatMoney(summary.monthlyTotal, currency),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Aylık harcama',
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _SummaryCard(
-              title: 'Yıllık',
-              value: formatMoney(summary.yearlyTotal, currency),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatMoney(summary.monthlyTotal, currency),
+                style: theme.textTheme.displaySmall,
+              ),
             ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 4),
-      Text(
-        '${summary.count} aktif abonelik'
-        '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}'
-        '${summary.variableCount == 0 ? '' : ' · ${summary.variableCount} değişken'}',
-        style: theme.textTheme.bodySmall,
+            const SizedBox(height: 4),
+            Text(
+              'Yılda ${formatMoney(summary.yearlyTotal, currency)}',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${summary.count} aktif abonelik'
+              '${summary.trialCount == 0 ? '' : ' · ${summary.trialCount} denemede'}'
+              '${summary.variableCount == 0 ? '' : ' · ${summary.variableCount} değişken'}',
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 24),
       if (entries.isEmpty)
@@ -135,57 +150,90 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
         'Kategoriye göre aylık dağılım',
         style: theme.textTheme.titleMedium,
       ),
-      const SizedBox(height: 16),
-      SizedBox(
-        height: 220,
-        child: PieChart(
-          PieChartData(
-            sectionsSpace: 2,
-            centerSpaceRadius: 48,
-            sections: [
-              for (var i = 0; i < entries.length; i++)
-                PieChartSectionData(
-                  value: entries[i].value,
-                  color: colorAt(i),
-                  radius: 56,
-                  title:
-                  '${(entries[i].value / summary.monthlyTotal * 100).round()}%',
-                  titleStyle: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
+      const SizedBox(height: 12),
+      AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+        child: Column(
+          children: [
+            ExcludeSemantics(
+              child: SizedBox(
+                height: 184,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PieChart(
+                      PieChartData(
+                        startDegreeOffset: -90,
+                        sectionsSpace: entries.length > 1 ? 3 : 0,
+                        centerSpaceRadius: 64,
+                        sections: [
+                          for (var i = 0; i < entries.length; i++)
+                            PieChartSectionData(
+                              value: entries[i].value,
+                              color: colorAt(i),
+                              radius: 24,
+                              showTitle: false,
+                            ),
+                        ],
+                      ),
+                    ),
+                    // En büyük kategori halkanın ortasında yazar.
+                    SizedBox(
+                      width: 104,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          children: [
+                            Text(
+                              shareAt(0),
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            Text(
+                              entries.first.key,
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const Divider(),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: colorAt(i),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(entries[i].key)),
+                    Text(
+                      shareAt(i),
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      formatMoney(entries[i].value, currency),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
+          ],
         ),
       ),
-      const SizedBox(height: 16),
-      for (var i = 0; i < entries.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: colorAt(i),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(entries[i].key)),
-                Text(
-                  formatMoney(entries[i].value, currency),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
       const SizedBox(height: 16),
       const _PriceChangesSection(),
@@ -199,32 +247,6 @@ Color colorAt(int i) => chartPalette[i % chartPalette.length];
   );
 }
 }
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.title, required this.value});
-
-  final String title;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value, style: theme.textTheme.titleLarge),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 
 /// Son 12 ayda tutarı değişen aboneliklerin zam/indirim özeti.
 class _PriceChangesSection extends ConsumerWidget {
@@ -291,7 +313,7 @@ class _PriceChangesSection extends ConsumerWidget {
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: r.percent > 0
                           ? theme.colorScheme.error
-                          : theme.colorScheme.primary,
+                          : context.appColors.positive,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

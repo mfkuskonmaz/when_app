@@ -67,7 +67,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
         background: Container(
           decoration: BoxDecoration(
             color: colors.urgencyBg(Urgency.near),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
           ),
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 24),
@@ -99,12 +99,12 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colors.surfaceCard,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: colors.cardShadow,
               ),
               child: Material(
                 type: MaterialType.transparency,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: () => context.push('/form', extra: s),
@@ -157,7 +157,7 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: lastChange.isIncrease
                                         ? theme.colorScheme.error
-                                        : theme.colorScheme.primary,
+                                        : colors.positive,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -165,18 +165,28 @@ class _SubscriptionCardState extends ConsumerState<SubscriptionCard> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              amountLabel(s),
-                              style: theme.textTheme.titleMedium,
+                        // Uzun tutar ya da büyük yazı kartı taşırmaz, küçülür.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  amountLabel(s),
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                if (daysLeft != null) ...[
+                                  const SizedBox(height: 4),
+                                  DaysChip(daysLeft: daysLeft!),
+                                ],
+                              ],
                             ),
-                            if (daysLeft != null) ...[
-                              const SizedBox(height: 4),
-                              DaysChip(daysLeft: daysLeft!),
-                            ],
-                          ],
+                          ),
                         ),
                       ],
                     ),

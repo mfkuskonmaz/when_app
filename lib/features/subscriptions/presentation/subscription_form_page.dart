@@ -7,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/success_check.dart';
 import '../../../app/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/section_title.dart';
 import '../../logos/data/icon_storage.dart';
 import '../../logos/data/image_picker_provider.dart';
 import '../../logos/data/logo_providers.dart';
@@ -584,26 +585,29 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     key: const Key('scan-button'),
                     onPressed: _scanning ? null : _scanBill,
-                    child: _scanning
+                    icon: _scanning
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('📷 Faturayı tara'),
+                        : const Icon(Icons.photo_camera_outlined),
+                    label: Text(_scanning ? 'Taranıyor' : 'Faturayı tara'),
                   ),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     key: const Key('template-button'),
                     onPressed: _scanning ? null : _pickTemplate,
-                    child: const Text('⚡ Şablondan seç'),
+                    icon: const Icon(Icons.bolt_outlined),
+                    label: const Text('Şablondan seç'),
                   ),
                 ],
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
+            const SectionTitle('Abonelik'),
             TextFormField(
               controller: _nameController,
               focusNode: _nameFocus,
@@ -611,9 +615,8 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: 'Ad',
+                counterText: '',
                 hintText: 'Netflix, Spotify, kira...',
-                border: const OutlineInputBorder(),
-                filled: _fieldHighlight(context, 'name') != null,
                 fillColor: _fieldHighlight(context, 'name'),
               ),
               validator: (value) {
@@ -632,14 +635,27 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                   labelText: 'Web sitesi',
                   hintText: 'ornek.com',
                   helperText: 'Logo bu siteden bulunur (isteğe bağlı)',
-                  border: const OutlineInputBorder(),
-                  filled: _fieldHighlight(context, 'website') != null,
                   fillColor: _fieldHighlight(context, 'website'),
                 ),
                 onChanged: (_) => _websiteEdited = true,
               ),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              key: ValueKey('category-$_category'),
+              initialValue: _category,
+              decoration: InputDecoration(
+                labelText: 'Kategori',
+                fillColor: _fieldHighlight(context, 'category'),
+              ),
+              items: [
+                for (final c in _categories)
+                  DropdownMenuItem(value: c, child: Text(c)),
+              ],
+              onChanged: (value) => setState(() => _category = value!),
+            ),
+            const SizedBox(height: 24),
+            const SectionTitle('Ödeme'),
             SwitchListTile(
               key: const Key('variable-switch'),
               contentPadding: EdgeInsets.zero,
@@ -662,8 +678,6 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                       const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: 'Tutar',
-                        border: const OutlineInputBorder(),
-                        filled: _fieldHighlight(context, 'amount') != null,
                         fillColor: _fieldHighlight(context, 'amount'),
                       ),
                       validator: (value) {
@@ -682,8 +696,6 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                       initialValue: _currency,
                       decoration: InputDecoration(
                         labelText: 'Para birimi',
-                        border: const OutlineInputBorder(),
-                        filled: _fieldHighlight(context, 'currency') != null,
                         fillColor: _fieldHighlight(context, 'currency'),
                       ),
                       items: [
@@ -698,6 +710,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             ],
             const SizedBox(height: 16),
             SegmentedButton<BillingPeriod>(
+              showSelectedIcon: false,
               segments: [
                 for (final p in BillingPeriod.values)
                   ButtonSegment(value: p, label: Text(p.label)),
@@ -707,25 +720,10 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
                   setState(() => _period = selection.first),
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              key: ValueKey('category-$_category'),
-              initialValue: _category,
-              decoration: InputDecoration(
-                labelText: 'Kategori',
-                border: const OutlineInputBorder(),
-                filled: _fieldHighlight(context, 'category') != null,
-                fillColor: _fieldHighlight(context, 'category'),
-              ),
-              items: [
-                for (final c in _categories)
-                  DropdownMenuItem(value: c, child: Text(c)),
-              ],
-              onChanged: (value) => setState(() => _category = value!),
-            ),
-            const SizedBox(height: 16),
             ListTile(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: context.appColors.border),
               ),
               tileColor:
                   _fieldHighlight(context, 'date') ??
@@ -738,10 +736,11 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             const SizedBox(height: 16),
             ListTile(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: context.appColors.border),
               ),
               tileColor: context.appColors.surfaceCard,
-              title: const Text('Deneme süresi bitişi (isteğe bağlı)'),
+              title: const Text('Deneme bitişi (isteğe bağlı)'),
               subtitle: Text(
                 _trialEndDate == null
                     ? 'Deneme yok'
@@ -773,7 +772,7 @@ class _SubscriptionFormPageState extends ConsumerState<SubscriptionFormPage> {
             ],
 
             const SizedBox(height: 24),
-            GradientButton(
+            PrimaryButton(
               label: _isEdit ? 'Kaydet' : 'Ekle',
               onPressed: _save,
             ),
@@ -828,7 +827,7 @@ class _PriceHistory extends ConsumerWidget {
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: c.isIncrease
                             ? theme.colorScheme.error
-                            : theme.colorScheme.primary,
+                            : context.appColors.positive,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

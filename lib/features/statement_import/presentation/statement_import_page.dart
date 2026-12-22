@@ -292,7 +292,7 @@ class _StatementImportPageState extends ConsumerState<StatementImportPage> {
                               opacity: selectedCount > 0 && !_saving ? 1 : 0.45,
                               child: IgnorePointer(
                                 ignoring: selectedCount == 0 || _saving,
-                                child: GradientButton(
+                                child: PrimaryButton(
                                   key: const Key('save-selected-button'),
                                   label: selectedCount == 0
                                       ? 'Seçilenleri ekle'
@@ -343,7 +343,7 @@ class _IntroBody extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            GradientButton(
+            PrimaryButton(
               key: const Key('pick-pdf-button'),
               label: 'PDF ekstre seç',
               onPressed: onPick,
@@ -440,7 +440,6 @@ class _PdfPasswordDialogState extends State<_PdfPasswordDialog> {
             autofocus: true,
             decoration: const InputDecoration(
               labelText: 'PDF şifresi',
-              border: OutlineInputBorder(),
             ),
             onSubmitted: (value) => Navigator.pop(context, value),
           ),

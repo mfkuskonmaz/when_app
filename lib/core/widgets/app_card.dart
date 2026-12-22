@@ -18,7 +18,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(16);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceCard,
@@ -37,9 +37,9 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Gradyan dolgulu, tam genişlik ana eylem düğmesi.
-class GradientButton extends StatelessWidget {
-  const GradientButton({
+/// Tam genişlik ana eylem düğmesi.
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
@@ -50,42 +50,16 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: context.appColors.primaryGradient,
-        borderRadius: radius,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Center(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 56),
+          textStyle: Theme.of(context).textTheme.titleMedium,
         ),
+        onPressed: onPressed,
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
 }
-
-/// A yönü grafik paleti: indigo, mor, gül, turuncu, camgöbeği, yeşil.
-const chartPalette = [
-  Color(0xFF4F46E5),
-  Color(0xFF8B5CF6),
-  Color(0xFFF43F5E),
-  Color(0xFFF97316),
-  Color(0xFF06B6D4),
-  Color(0xFF22C55E),
-];

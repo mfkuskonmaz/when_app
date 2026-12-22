@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../settings/data/settings_providers.dart';
 import '../data/biometric_auth_service.dart';
@@ -118,16 +117,16 @@ class _LockScreen extends StatelessWidget {
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: context.appColors.primaryGradient,
+                    color: theme.colorScheme.primary,
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 80,
                     height: 80,
                     child: Icon(
                       Icons.lock_outline,
                       size: 40,
-                      color: Colors.white,
+                      color: theme.colorScheme.onPrimary,
                     ),
                   ),
                 ),
@@ -140,7 +139,7 @@ class _LockScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
-                GradientButton(
+                PrimaryButton(
                   key: const Key('unlock-button'),
                   label: 'Kilidi aç',
                   onPressed: onUnlock,
