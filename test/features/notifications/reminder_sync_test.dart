@@ -80,12 +80,18 @@ void main() {
     expect(service.calls, 1);
   });
 
-  test('yalnızca görsel değişince yeniden planlanmaz', () async {
-    emit([
-      _netflix.copyWith(iconPath: '/x.png', iconSource: IconSource.downloaded),
-    ]);
+  test('bildirimi etkilemeyen alan değişince yeniden planlanmaz', () async {
+    emit([_netflix.copyWith(category: 'Eğlence')]);
     await settle();
     expect(service.calls, 1);
+  });
+
+  test('görsel değişince bildirim logosu için yeniden planlanır', () async {
+    emit([
+      _netflix.copyWith(iconPath: '/x.png', iconSource: IconSource.gallery),
+    ]);
+    await settle();
+    expect(service.calls, 2);
   });
 
   test('tutar değişince yeniden planlanır', () async {

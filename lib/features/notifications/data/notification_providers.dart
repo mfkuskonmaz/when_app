@@ -22,8 +22,8 @@ final reminderSyncProvider = Provider<void>((ref) {
   // Dil değişince planlı bildirimlerin metni de yenilenir.
   ref.watch(appLocaleProvider);
 
-  // Logo indirilmesi gibi bildirimi etkilemeyen değişikliklerde her şeyi
-  // yeniden kurmamak için yalnızca ilgili alanlar karşılaştırılır.
+  // Kategori gibi bildirimi etkilemeyen değişikliklerde her şeyi yeniden
+  // kurmamak için yalnızca ilgili alanlar karşılaştırılır.
   List<Object?>? lastKey;
   ref.listen(subscriptionsProvider, (previous, next) {
     next.whenData((list) {
@@ -39,7 +39,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 });
 
-/// Hatırlatmaların içeriğini ve zamanını belirleyen alanlar.
+/// Hatırlatmaların içeriğini, görselini ve zamanını belirleyen alanlar.
 List<Object?> _reminderKey(List<Subscription> list) => [
       for (final s in list)
         if (s.isActive)
@@ -52,5 +52,7 @@ List<Object?> _reminderKey(List<Subscription> list) => [
             s.startDate,
             s.trialEndDate,
             s.isVariableAmount,
+            s.iconPath,
+            s.iconSource,
           ),
     ];

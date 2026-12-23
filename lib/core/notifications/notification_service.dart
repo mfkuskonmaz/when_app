@@ -1,8 +1,12 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/notifications/data/notification_logo_renderer.dart';
 import '../../features/notifications/domain/monthly_summary_reminder.dart';
 import '../../features/notifications/domain/reminder_schedule.dart';
 import '../../features/notifications/domain/trial_reminder.dart';
@@ -12,10 +16,15 @@ import '../../l10n/l10n.dart';
 import '../utils/latest_only_queue.dart';
 
 class NotificationService {
-  NotificationService([FlutterLocalNotificationsPlugin? plugin])
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  NotificationService([
+    FlutterLocalNotificationsPlugin? plugin,
+    NotificationLogoRenderer? logos,
+  ])  : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+        _logos = logos ??
+            NotificationLogoRenderer(getApplicationSupportDirectory);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final NotificationLogoRenderer _logos;
   bool _initialized = false;
   // Liste art arda değişince planlamalar üst üste binmesin; araya girenler
   // eskidiği için yalnızca sonuncusu yapılır.
@@ -34,6 +43,11 @@ class NotificationService {
   // Aylık özet bildirim id'leri ödeme ve test id'leriyle çakışmaz.
   static const _monthlySummaryBaseId = 900000;
 
+  // Durum çubuğu ikonu yalnızca saydamlığıyla çizilir; renkli bir görsel düz
+  // beyaz kareye döner. android/app/src/main/res/drawable-*/ic_notification.png
+  static const _smallIcon = 'ic_notification';
+  static const _accentColor = Color(0xFF1E40AF);
+
   static int _countFor(BillingPeriod period) {
     switch (period) {
       case BillingPeriod.weekly:
@@ -46,13 +60,21 @@ class NotificationService {
   }
 
   @visibleForTesting
-  static NotificationDetails get details => NotificationDetails(
+  static NotificationDetails get details => detailsFor(null);
+
+  /// [logoPath] verilirse görsel bildirimin sağında gösterilir.
+  @visibleForTesting
+  static NotificationDetails detailsFor(String? logoPath) =>
+      NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
       currentL10n.notifChannel,
       channelDescription: currentL10n.notifChannelHint,
       importance: Importance.high,
       priority: Priority.high,
+      icon: _smallIcon,
+      color: _accentColor,
+      largeIcon: logoPath == null ? null : FilePathAndroidBitmap(logoPath),
       // android/app/src/main/res/raw/whenapp_bildirim.wav
       sound: const RawResourceAndroidNotificationSound('whenapp_bildirim'),
     ),
@@ -63,7 +85,7 @@ class NotificationService {
     tz_data.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(_smallIcon),
       ),
     );
     await _plugin
@@ -112,10 +134,19 @@ class NotificationService {
       final current = now ?? DateTime.now();
       // Ödeme ve deneme hatırlatmaları aynı listede toplanır.
       final entries =
-          <({int id, DateTime remindAt, String title, String body})>[];
+          <({
+        int id,
+        DateTime remindAt,
+        String title,
+        String body,
+        String? logo,
+      })>[];
+      final logos = <String>{};
 
       for (final s in subscriptions) {
         if (!s.isActive || s.id == null) continue;
+        final logo = await _logos.render(s);
+        if (logo != null) logos.add(logo);
         final reminders = upcomingReminders(
           startDate: s.startDate,
           period: s.period,
@@ -130,6 +161,7 @@ class NotificationService {
             remindAt: reminders[i].remindAt,
             title: reminderTitle(daysBefore, s.name),
             body: paymentReminderBody(s, reminders[i].paymentDate),
+            logo: logo,
           ));
         }
 
@@ -142,6 +174,7 @@ class NotificationService {
             remindAt: trials[k].remindAt,
             title: trialReminderTitle(trials[k].daysLeft, s.name),
             body: trialReminderBody(s),
+            logo: logo,
           ));
         }
       }
@@ -157,6 +190,7 @@ class NotificationService {
             remindAt: summaries[i].remindAt,
             title: summaries[i].title,
             body: summaries[i].body,
+            logo: null,
           ));
         }
       }
@@ -170,10 +204,11 @@ class NotificationService {
           body: e.body,
           // Tek seferlik bir an olduğu için UTC olarak vermek yeterli.
           scheduledDate: tz.TZDateTime.from(e.remindAt, tz.UTC),
-          notificationDetails: details,
+          notificationDetails: detailsFor(e.logo),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
+      await _logos.deleteUnused(logos);
     } catch (error) {
       // Bildirim hatası uygulamayı bozmamalı.
       debugPrint('Hatırlatmalar planlanamadı: $error');
@@ -183,11 +218,19 @@ class NotificationService {
   /// Sadece debug için: hemen bir bildirim gösterir ve 1 dk sonrasına bir tane planlar.
   Future<void> sendTest() async {
     await init();
+    final logo = await _logos.render(
+      Subscription(
+        name: 'Netflix',
+        amount: 0,
+        period: BillingPeriod.monthly,
+        startDate: DateTime.now(),
+      ),
+    );
     await _plugin.show(
       id: 999999,
       title: 'WhenApp test',
       body: 'Bildirimler çalışıyor',
-      notificationDetails: details,
+      notificationDetails: detailsFor(logo),
     );
     await _plugin.zonedSchedule(
       id: 999998,
@@ -197,7 +240,7 @@ class NotificationService {
         DateTime.now().add(const Duration(minutes: 1)),
         tz.UTC,
       ),
-      notificationDetails: details,
+      notificationDetails: detailsFor(logo),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
     final pending = await _plugin.pendingNotificationRequests();
